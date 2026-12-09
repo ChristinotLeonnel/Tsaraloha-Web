@@ -9,6 +9,7 @@ lerna-debug.log*
 
 # Dependencies and build outputs
 node_modules
+.npm-cache/
 dist
 dist-ssr
 *.local

@@ -1,8 +1,8 @@
 {
   "name": "Tsaraloha Structural Analysis",
   "short_name": "TSA",
-  "description": "Logiciel de modélisation et d'analyse structurale : modélisation 3D, maillage Gmsh, calcul OpenSees.",
-  "lang": "fr",
+  "description": "Structural modeling, finite element analysis and results visualization for Windows.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "browser",

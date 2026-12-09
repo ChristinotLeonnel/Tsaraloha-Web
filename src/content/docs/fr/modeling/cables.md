@@ -11,7 +11,7 @@ helpIds: [model.cables]
 ## Câbles
 
 - Commande **Câble** (`Alt+C`) : saisie de deux points.
-- Un câble ne reprend que la traction. Il est calculé par OpenSees avec une formulation corotationnelle.
+- Dans le flux linéaire audité, un hauban est représenté par une barre articulée précontrainte. Contrôlez après le calcul qu’il reste tendu.
 
 ## Treillis
 

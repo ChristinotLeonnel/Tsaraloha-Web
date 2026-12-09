@@ -1,68 +1,54 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Theme } from '../types';
+import { createContext, useContext, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
+import type { Theme } from '../types';
 
-interface ThemeContextType {
+const ThemeContext = createContext<{
   theme: Theme;
   setTheme: (theme: Theme) => void;
   isDark: boolean;
-}
+} | undefined>(undefined);
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setThemeState] = useState<Theme>('light');
+  const [isDark, setIsDark] = useState(false);
 
-export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>(() => {
+  useEffect(() => {
     try {
-      const saved = localStorage.getItem('tsa_theme') as Theme;
-      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
-      return 'dark'; // Default to deep engineering dark mode
+      const saved = localStorage.getItem('tsa_theme');
+      if (saved === 'light' || saved === 'dark' || saved === 'system') setThemeState(saved);
     } catch {
-      return 'dark';
+      // Theme selection still works in the current page when storage is unavailable.
     }
-  });
-
-  const [isDark, setIsDark] = useState<boolean>(true);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-    const updateTheme = () => {
-      const activeDark = theme === 'dark' || (theme === 'system' && mediaQuery.matches);
-      setIsDark(activeDark);
-      if (activeDark) {
-        root.classList.add('dark');
-        root.classList.remove('light');
-      } else {
-        root.classList.remove('dark');
-        root.classList.add('light');
-      }
+    const update = () => {
+      const dark = theme === 'dark' || (theme === 'system' && mediaQuery.matches);
+      setIsDark(dark);
+      root.classList.toggle('dark', dark);
+      root.classList.toggle('light', !dark);
     };
-
-    updateTheme();
-    mediaQuery.addEventListener('change', updateTheme);
-    return () => mediaQuery.removeEventListener('change', updateTheme);
+    update();
+    mediaQuery.addEventListener('change', update);
+    return () => mediaQuery.removeEventListener('change', update);
   }, [theme]);
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
+  function setTheme(nextTheme: Theme) {
+    setThemeState(nextTheme);
     try {
-      localStorage.setItem('tsa_theme', newTheme);
-    } catch (e) {
-      console.warn('Could not save theme preference', e);
+      localStorage.setItem('tsa_theme', nextTheme);
+    } catch {
+      // The current page already uses the selected theme.
     }
-  };
-
-  return (
-    <ThemeContext.Provider value={{ theme, setTheme, isDark }}>
-      {children}
-    </ThemeContext.Provider>
-  );
-};
-
-export const useTheme = (): ThemeContextType => {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
   }
+
+  return <ThemeContext.Provider value={{ theme, setTheme, isDark }}>{children}</ThemeContext.Provider>;
+}
+
+export function useTheme() {
+  const context = useContext(ThemeContext);
+  if (!context) throw new Error('useTheme must be used within a ThemeProvider');
   return context;
-};
+}

@@ -11,7 +11,7 @@
 //         (npm run build && npx vite preview --port 4179). Code de sortie 1 si un problème est trouvé.
 
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { appRoutes, loadPages } from './docs-lib.mjs';
@@ -24,19 +24,25 @@ const BASE = arg('--base', 'http://localhost:4179').replace(/\/+$/, '');
 // Préfixe des adresses du site (ex. /Tsaraloha-Web sous GitHub Pages), retiré avant de contrôler les liens internes.
 const BASE_PATH = new URL(BASE).pathname.replace(/\/+$/, '');
 const OUT = resolve(arg('--out', 'audit-out'));
+const widths = arg('--sizes', '1920,1366,768,390').split(',');
 const SIZES = [
   { name: '1920', width: 1920, height: 1080, mobile: false },
   { name: '1366', width: 1366, height: 768, mobile: false },
-  { name: '1024', width: 1024, height: 768, mobile: false },
+  { name: '768', width: 768, height: 1024, mobile: true },
   { name: '390', width: 390, height: 844, mobile: true },
-];
-const DEFAULT_PAGES = ['/', '/features', '/analysis', '/bim', '/co-engineering', '/docs', '/docs/mesh/display',
-  '/downloads', '/pricing', '/licensing', '/roadmap', '/changelog', '/about', '/support', '/page-inexistante'];
+].filter(({ name }) => widths.includes(name));
+if (!SIZES.length) throw new Error('Aucune largeur reconnue.');
+const DEFAULT_PAGES = ['/', '/features', '/analysis', '/bim', '/gallery', '/docs', '/docs/modeling/sections-materials',
+  '/downloads', '/downloads/tsalab', '/licensing', '/about', '/support', '/page-inexistante',
+  '/fr/', '/fr/features', '/fr/gallery', '/fr/docs', '/fr/downloads', '/fr/about', '/fr/support'];
 const PAGES = (arg('--pages', '') || DEFAULT_PAGES.join(',')).split(',');
 const THEME = arg('--theme', ''); // light | dark : thème imposé (sinon celui par défaut du site)
+const axePath = arg('--axe', '');
+const axeScript = axePath ? readFileSync(axePath, 'utf8') : '';
 
 const CHROME = process.env.CHROME_PATH ||
   ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
     '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => existsSync(p));
 if (!CHROME) {
   console.error('Chrome introuvable : définir CHROME_PATH');
@@ -135,19 +141,29 @@ async function openTarget(cdp) {
   await s('Runtime.enable');
   await s('Log.enable');
   await s('Network.enable');
+  if (axeScript) await s('Page.addScriptToEvaluateOnNewDocument', { source: axeScript });
+  await s('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+    window.auditVitals = { lcp: 0, cls: 0 };
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) window.auditVitals.lcp = Math.round(entry.startTime);
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.auditVitals.cls += entry.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  })()` });
   if (THEME) await s('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('tsa_theme', '${THEME}'); } catch (e) {}` });
   return { s, sessionId, targetId };
 }
 
 async function navigate(s, url) {
   await s('Page.navigate', { url });
-  await sleep(1800); // rendu React, polices, images
+  await sleep(420);
   // Défilement jusqu'en bas : les images en chargement différé (loading="lazy") sont chargées puis contrôlées
   await s('Runtime.evaluate', { awaitPromise: true, expression: `(async () => {
     const step = Math.max(300, innerHeight * 0.8);
-    for (let y = 0; y < document.documentElement.scrollHeight; y += step) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
-    await Promise.all([...document.images].map((i) => i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000); })));
-    scrollTo(0, 0);
+    for (let y = 0; y < document.documentElement.scrollHeight; y += step) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 45)); }
+    await Promise.all([...document.images].map((i) => i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 1800); })));
+    scrollTo({ top: 0, behavior: 'instant' });
   })()` });
   await sleep(300);
 }
@@ -184,9 +200,12 @@ async function main() {
           .map((e) => `${e.params.response.status} ${e.params.response.url}`);
         const badLinks = probe.links.filter((h) => h.startsWith('/') && !h.startsWith('//'))
           .map((h) => (BASE_PATH && (h === BASE_PATH || h.startsWith(`${BASE_PATH}/`)) ? h.slice(BASE_PATH.length) : h))
-          .map((h) => h.split(/[?#]/)[0].replace(/\/+$/, '') || '/')
+          .map((h) => h.split(/[?#]/)[0].replace(/^\/fr(?=\/|$)/, '').replace(/\/+$/, '') || '/')
           .filter((h) => !knownRoutes.has(h) && !/\.\w{2,5}$/.test(h));
-        const entry = { page, size: size.name, ...probe, consoleErrors, exceptions, logErrors, failed, http, badLinks: [...new Set(badLinks)] };
+        const vitals = await evaluate(s, 'window.auditVitals');
+        const wcag = axeScript ? await evaluate(s, `axe.run({ runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })
+          .then(({ violations }) => violations.map(({ id, impact, nodes }) => ({ id, impact, nodes: nodes.map(({ target }) => target) })))`) : [];
+        const entry = { page, size: size.name, ...probe, vitals, wcag, consoleErrors, exceptions, logErrors, failed, http, badLinks: [...new Set(badLinks)] };
         delete entry.links;
         report.push(entry);
         const issues = [];
@@ -202,6 +221,7 @@ async function main() {
         if (probe.unnamed.length) issues.push(`sans nom accessible : ${probe.unnamed.join(' ; ')}`);
         if (probe.clipped.length) issues.push(`texte coupé : ${probe.clipped.join(' ; ')}`);
         if (entry.badLinks.length) issues.push(`liens internes inconnus : ${entry.badLinks.join(', ')}`);
+        for (const violation of wcag) issues.push(`axe-core : ${violation.id} (${violation.nodes.join(' | ')})`);
         for (const i of issues) problems.push(`${page} @${size.name} — ${i}`);
         // Capture pleine page (hauteur bornée)
         const h = Math.min(probe.height, 7000);
@@ -224,7 +244,7 @@ async function main() {
       return new Promise((r) => setTimeout(() => {
         const drawer = document.getElementById(b.getAttribute('aria-controls') || '') || document.querySelector('header nav[aria-label]');
         const links = drawer ? drawer.querySelectorAll('a[href]').length : 0;
-        r({ ok: links > 5, name, expanded: b.getAttribute('aria-expanded'), links });
+        r({ ok: links >= 5 && drawer.offsetParent !== null, name, expanded: b.getAttribute('aria-expanded'), links });
       }, 400));
     })()`);
     interactions.push(['menu mobile', mobile]);
@@ -233,30 +253,95 @@ async function main() {
     const mobileShot = await s('Page.captureScreenshot', { format: 'png' });
     writeFileSync(join(OUT, 'interaction_menu_mobile.png'), Buffer.from(mobileShot.data, 'base64'));
 
-    // Menu « Plus » (bureau)
+    // Recherche globale et interactions.
     await s('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
     await s('Emulation.setTouchEmulationEnabled', { enabled: false });
+    const interaction = async (label, expression) => {
+      const result = await evaluate(s, expression);
+      interactions.push([label, result]);
+      if (!result) problems.push(label);
+    };
+    const escape = async () => {
+      await s('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+      await s('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+      await sleep(120);
+    };
     await navigate(s, BASE + '/');
-    const more = await evaluate(s, `(() => {
-      const b = [...document.querySelectorAll('header button')].find((x) => /Plus|More/.test(x.innerText));
-      if (!b) return { ok: false, why: 'bouton Plus introuvable' };
+    await interaction('recherche globale IFC', `(async () => {
+      const b = document.querySelector('header [aria-keyshortcuts]');
+      b.focus();
       b.click();
-      return new Promise((r) => setTimeout(() => {
-        const items = document.querySelectorAll('header [role=menu] a, header .absolute a').length;
-        r({ ok: items >= 5, items, expanded: b.getAttribute('aria-expanded') });
-      }, 300));
+      await new Promise((done) => setTimeout(done, 570));
+      const input = document.querySelector('dialog[open] input');
+      if (!input || input !== document.activeElement) return false;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'IFC');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((done) => setTimeout(done, 135));
+      return Boolean(document.querySelector('dialog[open] a[href*="/docs/bim/ifc/"]'));
     })()`);
-    interactions.push(['menu Plus', more]);
-    if (!more.ok) problems.push(`menu Plus : ${JSON.stringify(more)}`);
-    const moreShot = await s('Page.captureScreenshot', { format: 'png' });
-    writeFileSync(join(OUT, 'interaction_menu_plus.png'), Buffer.from(moreShot.data, 'base64'));
-    // Échap ferme le menu
-    await s('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
-    await s('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
-    await sleep(200);
-    const closed = await evaluate(s, `document.querySelectorAll('header [role=menu] a').length === 0`);
-    interactions.push(['Échap ferme le menu Plus', closed]);
-    if (!closed) problems.push('menu Plus : Échap ne le ferme pas');
+    await escape();
+    await interaction('Échap ferme la recherche et rétablit le focus',
+      'document.querySelector("dialog[open]") === null && document.activeElement === document.querySelector("header [aria-keyshortcuts]")');
+    await interaction('mise à jour de l’aperçu', `(async () => {
+      document.querySelectorAll('.workflow-switch button')[2].click();
+      await new Promise((done) => setTimeout(done, 100));
+      return document.querySelector('#workflow-detail img').src.includes('haubans-resultats');
+    })()`);
+    await navigate(s, BASE + '/gallery/');
+    await interaction('filtres et visionneuse', `(async () => {
+      document.querySelectorAll('.workflow-switch button')[2].click();
+      await new Promise((done) => setTimeout(done, 80));
+      const shot = document.querySelector('#haubans figure button');
+      if (!shot || document.querySelector('#hangar')) return false;
+      shot.focus();
+      shot.click();
+      await new Promise((done) => setTimeout(done, 80));
+      const dialog = document.querySelector('dialog[open]');
+      if (!dialog) return false;
+      const old = dialog.querySelector('img').src;
+      dialog.querySelector('[aria-label="Next screenshot"]').click();
+      await new Promise((done) => setTimeout(done, 80));
+      return dialog.querySelector('img').src !== old;
+    })()`);
+    await escape();
+    await interaction('visionneuse fermée et focus restauré', 'document.querySelector("dialog[open]") === null && document.activeElement === document.querySelector("#haubans figure button")');
+    await navigate(s, BASE + '/support/');
+    await interaction('validité et brouillon de support sans publication', `(async () => {
+      const form = document.querySelector('form');
+      if (form.checkValidity()) return false;
+      form.elements.topic.value = 'bug';
+      form.elements.topic.dispatchEvent(new Event('change', { bubbles: true }));
+      form.elements.subject.value = 'Audit local';
+      form.elements.message.value = 'Description du test';
+      if (!form.checkValidity()) return false;
+      form.requestSubmit();
+      await new Promise((done) => setTimeout(done, 80));
+      const draft = form.querySelector('a[href*="/issues/new"]');
+      return Boolean(draft && draft.href.includes('Audit+local') && draft.href.includes('Description+du+test'));
+    })()`);
+    await navigate(s, BASE + '/downloads/');
+    await interaction('lien installateur et empreinte', `(() => {
+      const asset = document.querySelector('.asset-details a');
+      const checksum = document.querySelector('.checksum code');
+      const history = document.querySelector('.release-entry');
+      history.querySelector('summary').click();
+      return asset?.href.endsWith('TSA-0.1.0-windows-x64-setup.exe') && checksum?.textContent.length === 64 && history.open;
+    })()`);
+    await navigate(s, BASE + '/docs/modeling/sections-materials/?v=0.1.0');
+    await evaluate(s, 'document.querySelector(".locale-control").click()');
+    await sleep(480);
+    await interaction('changement de langue avec article et version conservés',
+      'document.documentElement.lang === "fr" && location.pathname.endsWith("/fr/docs/modeling/sections-materials/") && location.search === "?v=0.1.0"');
+    await navigate(s, BASE + '/docs/');
+    await interaction('recherche dans la documentation', `(async () => {
+      const input = document.querySelector('#docs-sidebar input');
+      if (!input) return false;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'distributed loads');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((done) => setTimeout(done, 160));
+      return Boolean(document.querySelector('#docs-sidebar a[href*="/docs/loading/distributed-loads/"]') ||
+        document.querySelector('#docs-sidebar [role="option"]')?.textContent.toLowerCase().includes('distributed'));
+    })()`);
 
     // Navigation au clavier : 14 tabulations depuis le haut de la page d'accueil
     await navigate(s, BASE + '/');

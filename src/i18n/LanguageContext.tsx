@@ -1,56 +1,39 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { en } from './translations/en';
 import { fr } from './translations/fr';
-import { Language } from '../types';
+import type { Language } from '../types';
+import { routeHref, useRouter } from '../router/RouterContext';
 
-interface LanguageContextType {
+const LanguageContext = createContext<{
   language: Language;
   setLanguage: (lang: Language) => void;
   t: typeof en;
-}
+} | undefined>(undefined);
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
-
-export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<Language>(() => {
-    try {
-      // « ?lang=fr|en » : langue demandée par le bouton Aide de TSA (prioritaire, non mémorisée).
-      const requested = new URLSearchParams(window.location.search).get('lang');
-      if (requested === 'fr' || requested === 'en') return requested;
-      const saved = localStorage.getItem('tsa_lang');
-      if (saved === 'fr' || saved === 'en') return saved;
-      return navigator.language.startsWith('fr') ? 'fr' : 'en';
-    } catch {
-      return 'fr';
-    }
-  });
-
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
-    try {
-      localStorage.setItem('tsa_lang', lang);
-    } catch (e) {
-      console.warn('Could not save language to localStorage', e);
-    }
-  };
-
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const { language, currentPath } = useRouter();
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
-  const t = language === 'fr' ? fr : en;
+  function setLanguage(lang: Language) {
+    if (lang === language) return;
+    const params = new URLSearchParams(window.location.search);
+    params.delete('lang');
+    const query = params.toString();
+    window.location.assign(routeHref(currentPath + (query ? '?' + query : '') + window.location.hash, lang));
+  }
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage, t: language === 'fr' ? fr : en }}>
       {children}
     </LanguageContext.Provider>
   );
-};
+}
 
-export const useLanguage = (): LanguageContextType => {
+export function useLanguage() {
   const context = useContext(LanguageContext);
-  if (!context) {
-    throw new Error('useLanguage must be used within a LanguageProvider');
-  }
+  if (!context) throw new Error('useLanguage must be used within a LanguageProvider');
   return context;
-};
+}

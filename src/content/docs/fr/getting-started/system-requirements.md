@@ -22,9 +22,9 @@ helpIds: []
 
 ## Moteur de calcul OpenSees
 
-Le moteur 3D utilise **OpenSees 3.8.0**, un exécutable externe. Lorsqu'il est absent, TSA propose de le
-télécharger depuis le site officiel d'OpenSees (Université de Californie à Berkeley) au moment du
-premier calcul. Une connexion Internet est donc nécessaire la première fois.
+Vérifiez la présence d’OpenSees dans les notes du paquet ou dans son manifeste. Les besoins
+en mémoire dépendent de la taille du modèle et du maillage. Consultez la page [Téléchargement](/downloads)
+pour les fichiers publiés.
 
 ## Voir aussi
 

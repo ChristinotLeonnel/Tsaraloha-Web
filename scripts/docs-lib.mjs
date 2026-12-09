@@ -77,8 +77,9 @@ export function appRoutes() {
  * lignes « { "model.nodes", "docs/modeling/nodes" }, » de src/Help/HelpTopics.cpp.
  */
 export function tsaHelpTopics() {
-  const file = join(root, '..', 'TSA', 'src', 'Help', 'HelpTopics.cpp');
-  if (!existsSync(file)) return undefined;
+  const candidates = ['Tsaraloha-Structural-Analysis', 'TSA'].map((dir) => join(root, '..', dir, 'src', 'Help', 'HelpTopics.cpp'));
+  const file = process.env.TSA_HELP_TOPICS || candidates.find((path) => existsSync(path));
+  if (!file || !existsSync(file)) return undefined;
   const source = readFileSync(file, 'utf8');
   const topics = [...source.matchAll(/\{\s*"([a-z0-9.-]+)"\s*,\s*"(docs[a-z0-9/-]*)"\s*\}/g)].map((m) => ({
     id: m[1],

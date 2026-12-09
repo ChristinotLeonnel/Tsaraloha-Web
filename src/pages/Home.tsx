@@ -1,401 +1,134 @@
-import React from 'react';
+import { useState } from 'react';
+import { Activity, ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpen, Box, Boxes, Layers3, MoveUpRight } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { siteConfig } from '../config/site';
-import { featureItems } from '../config/features';
-import { ScreenshotFigure } from '../components/ScreenshotFigure';
-import { DemoProjects } from '../components/DemoProjects';
-import { ShowcaseProjects } from '../components/ShowcaseProjects';
-import { WelcomeVideo } from '../components/WelcomeVideo';
-import { EngineeringWorkflow } from '../components/EngineeringWorkflow';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
-import { Badge } from '../components/Badge';
+import { Link } from '../router/RouterContext';
+import { SCREENSHOT_HEIGHT, SCREENSHOT_WIDTH, screenshotById, screenshotSrc, screenshotSrcSet } from '../config/screenshots';
+import { latestStable } from '../config/downloads';
 import { SEOHead } from '../components/SEOHead';
-import { GithubIcon } from '../components/GithubIcon';
-import { featureCategory } from '../config/featureCategories';
-import { TsaIcon } from '../components/TsaIcon';
-import {
-  Cpu,
-  Layers,
-  Sparkles,
-  ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
-  Box,
-  Zap,
-  Download,
-  BookOpen,
-  TrendingUp,
-} from 'lucide-react';
 
-export const Home: React.FC = () => {
-  const { language, t } = useLanguage();
+const stages = [
+  {
+    id: 'model', shot: 'pont-perspective', icon: Box, route: '/features',
+    en: ['Model', 'Build the structural model', 'Create members and surfaces on grids and work planes. Set sections, materials and supports in the same project.'],
+    fr: ['Modéliser', 'Construisez le modèle', 'Créez des barres et des surfaces sur vos grilles et plans de travail. Définissez les sections, matériaux et appuis dans le même projet.'],
+  },
+  {
+    id: 'analyze', shot: 'hangar-perspective', icon: Activity, route: '/analysis',
+    en: ['Analyze', 'Run a linear static analysis', 'Define load cases and combinations. Use OpenSees to calculate displacements, support reactions and member forces.'],
+    fr: ['Analyser', 'Lancez un calcul statique linéaire', 'Définissez les cas et combinaisons de charges. Calculez les déplacements, réactions et efforts internes avec OpenSees.'],
+  },
+  {
+    id: 'inspect', shot: 'haubans-resultats', icon: Layers3, route: '/docs/results',
+    en: ['Inspect', 'Read the structural response', 'Explore diagrams and deformed shapes alongside the model. Review the tables and export the results you need.'],
+    fr: ['Examiner', 'Lisez la réponse de la structure', 'Explorez les diagrammes et déformées dans les vues du modèle. Consultez les tableaux et exportez les résultats utiles.'],
+  },
+] as const;
 
-  const previewFeatures = featureItems.slice(0, 6);
+function Shot({ id, sizes, priority = false }: { id: string; sizes: string; priority?: boolean }) {
+  const { language } = useLanguage();
+  return <img src={screenshotSrc(id)} srcSet={screenshotSrcSet(id)} sizes={sizes} width={SCREENSHOT_WIDTH} height={SCREENSHOT_HEIGHT}
+    alt={screenshotById(id).alt[language]} loading={priority ? 'eager' : 'lazy'} decoding="async" fetchPriority={priority ? 'high' : undefined} />;
+}
 
+export function Home() {
+  const { language } = useLanguage();
+  const fr = language === 'fr';
+  const stable = latestStable('tsa');
+  const [stageIndex, setStageIndex] = useState(0);
+  const stage = stages[stageIndex];
+  const [stageLabel, stageTitle, stageText] = stage[language];
   return (
-    <div className="w-full">
-      <SEOHead
-        title={language === 'fr' ? 'Accueil' : 'Home'}
-        description={language === 'fr' ? siteConfig.descriptionFr : siteConfig.descriptionEn}
-      />
-
-      {/* Hero Section */}
-      <section className="relative pt-12 pb-20 lg:pt-20 lg:pb-28 overflow-hidden bg-radial-gradient">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Column: Heading & Value Proposition */}
-            <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
-              {/* Pre-release Badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tsa-blue-500/10 border border-tsa-blue-500/20 text-xs font-semibold text-tsa-blue-600 dark:text-tsa-cyan-300">
-                <span className="w-2 h-2 rounded-full bg-tsa-cyan-400 animate-pulse" />
-                <span>{t.hero.badge}</span>
-              </div>
-
-              {/* Main Headline */}
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
-                {siteConfig.shortName} —{' '}
-                <span className="bg-gradient-to-r from-tsa-blue-600 via-blue-500 to-tsa-cyan-400 bg-clip-text text-transparent">
-                  {language === 'fr' ? 'Analyse Structurale' : 'Structural Analysis'}
-                </span>
-              </h1>
-
-              {/* Tagline & Subtitle */}
-              <p className="text-lg sm:text-xl font-medium text-tsa-blue-600 dark:text-tsa-cyan-300 tracking-wide font-mono">
-                {language === 'fr' ? siteConfig.taglineFr : siteConfig.taglineEn}
-              </p>
-
-              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
-                {t.hero.description}
-              </p>
-
-              {/* 4 Main CTAs */}
-              <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
-                <Button href="/features" variant="glow" size="lg" icon={<Sparkles className="w-4 h-4" />}>
-                  {t.hero.ctaDiscover}
-                </Button>
-                <Button href="/downloads" variant="primary" size="lg" icon={<Download className="w-4 h-4" />}>
-                  {t.hero.ctaDownload}
-                </Button>
-                <Button href="/docs" variant="outline" size="lg" icon={<BookOpen className="w-4 h-4" />}>
-                  {t.hero.ctaDocs}
-                </Button>
-                <Button
-                  href={siteConfig.urls.github}
-                  variant="secondary"
-                  size="lg"
-                  icon={<GithubIcon className="w-4 h-4" />}
-                >
-                  {t.hero.ctaGithub}
-                </Button>
-              </div>
-
-              {/* Technical Specifications Bar */}
-              <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-slate-500 font-mono">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-emerald-500">●</span>
-                  <span>Kernel: OpenCASCADE (B-Rep)</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-tsa-blue-500">●</span>
-                  <span>Solver: OpenSees</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-tsa-cyan-400">●</span>
-                  <span>Language: C++20</span>
-                </div>
-              </div>
+    <>
+      <SEOHead title={fr ? 'Logiciel de calcul de structures' : 'Structural Analysis Software'} description={fr
+        ? 'Modélisez les structures en 2D et 3D, lancez une analyse statique par éléments finis et examinez vos résultats dans TSA pour Windows.'
+        : 'Model structures in 2D and 3D, run linear static finite element analysis, and inspect results in TSA for Windows.'} />
+      <section className="home-hero">
+        <div className="site-width hero-layout">
+          <div className="hero-copy">
+            <p className="section-label"><span />Tsaraloha Structural Analysis</p>
+            <h1>{fr ? <>L’analyse de<br className="hero-break" /> structures,<br className="hero-break" /> <em>en clair.</em></> : <>Structural<br className="hero-break" /> analysis,<br className="hero-break" /> <em>made clear.</em></>}</h1>
+            <p className="hero-description">{fr
+              ? 'Modélisez vos structures, lancez une analyse par éléments finis et examinez les résultats dans un même environnement d’ingénierie.'
+              : 'Model structures, run finite element analysis, and inspect results in a single desktop workspace built for structural engineering.'}</p>
+            <div className="action-row">
+              <Link to="/downloads" className="site-button button-cyan"><ArrowDownToLine size={19} aria-hidden="true" />{fr ? 'Télécharger TSA' : 'Download TSA'}</Link>
+              <Link to="/docs" className="site-button button-ghost"><BookOpen size={18} aria-hidden="true" />Documentation</Link>
             </div>
-
-            {/* Colonne de droite : capture réelle de TSA (pont de démonstration, vue 3D filaire) */}
-            <div className="lg:col-span-6 w-full">
-              <div className="relative">
-                <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-tsa-blue-600/30 to-tsa-cyan-400/20 blur-xl opacity-75" aria-hidden />
-                <ScreenshotFigure
-                  id="pont-perspective"
-                  priority
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  gallery={['pont-perspective', 'pont-elevation', 'pont-detail-treillis']}
-                  className="relative"
-                  captionClassName="text-center"
-                />
-              </div>
+            {stable && <p className="hero-release"><span /> TSA {stable.version} <b>·</b> Windows x64</p>}
+          </div>
+          <figure className="hero-preview">
+            <div className="preview-shell">
+              <div className="preview-top"><span><Box size={15} aria-hidden="true" />{fr ? 'APERÇU DU LOGICIEL' : 'SOFTWARE PREVIEW'}</span><span>TSA / 3D</span></div>
+              <Shot id="pont-perspective" sizes="(min-width: 1200px) 760px, (min-width: 940px) 56vw, 94vw" priority />
             </div>
+            <figcaption><span>{fr ? 'Pont en treillis Warren' : 'Warren truss bridge'} <b> / </b> {fr ? 'Capture TSA' : 'TSA screenshot'}</span><Link to="/gallery">{fr ? 'Voir la galerie' : 'View gallery'} <ArrowUpRight size={15} aria-hidden="true" /></Link></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <div className="technology-strip">
+        <div className="site-width technology-layout">
+          <p>{fr ? 'TECHNOLOGIES DE TSA' : 'BUILT WITH'}</p>
+          <ul>
+            <li><strong>OpenCASCADE</strong><span>{fr ? 'Noyau CAO' : 'CAD kernel'}</span></li>
+            <li><strong>OpenSees</strong><span>{fr ? 'Analyse EF' : 'FE analysis'}</span></li>
+            <li><strong>Qt 6</strong><span>{fr ? 'Interface de bureau' : 'Desktop UI'}</span></li>
+            <li><strong>C++20</strong><span>{fr ? 'Application native' : 'Native application'}</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <section className="site-width home-section" aria-labelledby="workflow-heading">
+        <div className="section-heading">
+          <div><p className="section-label"><span />{fr ? 'FLUX DE TRAVAIL' : 'THE WORKFLOW'}</p><h2 id="workflow-heading">{fr ? 'Du modèle aux résultats.' : 'From model to results.'}</h2></div>
+          <p>{fr ? 'Passez de la géométrie au modèle analytique et vérifiez la réponse de la structure dans le même projet.' : 'Move from geometry to the analytical model and examine how your structure responds, all within the same project.'}</p>
+        </div>
+        <div className="workflow-switch" aria-label={fr ? 'Étape du flux de travail' : 'Workflow stage'}>
+          {stages.map(({ id, icon: Icon, ...copy }, index) => <button type="button" key={id} aria-pressed={stageIndex === index} aria-controls="workflow-detail" onClick={() => setStageIndex(index)}><Icon size={19} aria-hidden="true" />{copy[language][0]}</button>)}
+        </div>
+        <div className="workflow-panel" id="workflow-detail">
+          <div className="workflow-text">
+            <span className="workflow-icon"><stage.icon size={24} aria-hidden="true" /></span>
+            <h3>{stageTitle}</h3><p>{stageText}</p>
+            <Link to={stage.route} className="text-link">{fr ? 'Explorer cette étape' : 'Explore this step'} <ArrowRight size={17} aria-hidden="true" /><span className="sr-only"> {stageLabel}</span></Link>
+          </div>
+          <figure><Shot id={stage.shot} sizes="(min-width: 900px) 700px, 94vw" /><figcaption>{screenshotById(stage.shot).caption[language]}</figcaption></figure>
+        </div>
+      </section>
+
+      <section className="examples-band">
+        <div className="site-width home-section">
+          <div className="section-heading">
+            <div><p className="section-label"><span />{fr ? 'PROJETS DE DÉMONSTRATION' : 'DEMONSTRATION PROJECTS'}</p><h2>{fr ? 'Explorez les structures.' : 'Explore the structures.'}</h2></div>
+            <Link to="/gallery" className="text-link">{fr ? 'Toute la galerie' : 'Browse the gallery'} <ArrowRight size={17} aria-hidden="true" /></Link>
+          </div>
+          <div className="home-gallery">
+            {[
+              { shot: 'mixte-physique', project: 'mixte', label: fr ? 'Bâtiment mixte' : 'Mixed steel and concrete building' },
+              { shot: 'hangar-perspective', project: 'hangar', label: fr ? 'Hangar métallique' : 'Steel hangar' },
+              { shot: 'haubans-resultats', project: 'haubans', label: fr ? 'Pont à haubans' : 'Cable-stayed bridge' },
+            ].map(({ shot, project, label }) => <Link key={shot} to={'/gallery#' + project} className="home-gallery-card">
+              <Shot id={shot} sizes="(min-width: 900px) 400px, (min-width: 600px) 47vw, 92vw" />
+              <span>{label}<MoveUpRight size={17} aria-hidden="true" /></span>
+            </Link>)}
           </div>
         </div>
       </section>
 
-      {/* Core Architectural Highlights Section */}
-      <section className="py-16 sm:py-24 bg-slate-100/50 dark:bg-tsa-navy-900/40 border-y border-slate-200/80 dark:border-slate-800/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              {t.highlights.title}
-            </h2>
-            <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400">
-              {t.highlights.subtitle}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Highlight 1: C++20 */}
-            <Card hoverEffect className="p-6">
-              <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-tsa-blue-600 dark:text-tsa-blue-400 mb-5">
-                <Zap className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                {t.highlights.cplusplus}
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {t.highlights.cplusplusDesc}
-              </p>
-            </Card>
-
-            {/* Highlight 2: OpenSees */}
-            <Card hoverEffect className="p-6">
-              <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-tsa-cyan-500 dark:text-tsa-cyan-300 mb-5">
-                <Cpu className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                {t.highlights.opensees}
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {t.highlights.openseesDesc}
-              </p>
-            </Card>
-
-            {/* Highlight 3: OpenCASCADE */}
-            <Card hoverEffect className="p-6">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 mb-5">
-                <Box className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                {t.highlights.cadKernel}
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {t.highlights.cadKernelDesc}
-              </p>
-            </Card>
-
-            {/* Highlight 4: TSALib */}
-            <Card hoverEffect className="p-6">
-              <div className="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-500 mb-5">
-                <Layers className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                {t.highlights.tsalib}
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {t.highlights.tsalibDesc}
-              </p>
-            </Card>
-          </div>
+      <section className="site-width home-section home-bottom">
+        <div className="updates-panel">
+          <p className="section-label"><span />{fr ? 'ACTUALITÉS' : 'LATEST UPDATE'}</p>
+          <h2>{stable ? (fr ? 'TSA ' + stable.version + ' pour Windows' : 'TSA ' + stable.version + ' for Windows') : (fr ? 'Publications du projet' : 'Project releases')}</h2>
+          <p>{stable ? (fr ? 'Consultez les notes de version et retrouvez le lien de l’installateur et son empreinte SHA-256.' : 'Read the release notes and find the installer and its SHA-256 checksum.') : (fr ? 'Suivez les publications et les mises à jour sur GitHub.' : 'Follow publications and updates on GitHub.')}</p>
+          <Link to="/downloads#releases" className="text-link">{fr ? 'Historique des versions' : 'Release history'} <ArrowRight size={17} aria-hidden="true" /></Link>
+        </div>
+        <div className="start-panel">
+          <Boxes size={29} aria-hidden="true" />
+          <h2>{fr ? 'Démarrez avec TSA.' : 'Get started with TSA.'}</h2>
+          <p>{fr ? 'Installez TSA et ouvrez un modèle d’exemple pour découvrir le flux de travail.' : 'Install TSA and open a sample model to try the structural workflow.'}</p>
+          <Link to="/downloads" className="site-button button-cyan"><ArrowDownToLine size={18} aria-hidden="true" />{fr ? 'Accéder aux téléchargements' : 'Get TSA for Windows'}</Link>
         </div>
       </section>
-
-      {/* Vidéo de présentation : captures réelles, calculs et notes produits par TSA */}
-      <section className="py-16 sm:py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="welcome-video">
-        <div className="text-center mb-8">
-          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-tsa-blue-600 dark:text-tsa-cyan-400">
-            {language === 'fr' ? 'Présentation' : 'Overview'}
-          </span>
-          <h2 id="welcome-video" className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            {language === 'fr' ? 'TSA en 40 secondes' : 'TSA in 40 seconds'}
-          </h2>
-        </div>
-        <WelcomeVideo />
-      </section>
-
-      {/* Quatre projets complets réalisés dans TSA : captures réelles, calculs, notes et fichiers .tsa */}
-      <section className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="demo-projects">
-        <div className="max-w-3xl mb-10">
-          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-tsa-blue-600 dark:text-tsa-cyan-400">
-            {language === 'fr' ? 'Projets réalisés dans TSA' : 'Projects built in TSA'}
-          </span>
-          <h2 id="demo-projects" className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            {language === 'fr' ? 'Quatre projets complets, calculés et documentés' : 'Four complete projects, analysed and documented'}
-          </h2>
-          <p className="mt-3 text-slate-600 dark:text-slate-400">
-            {language === 'fr'
-              ? 'Béton armé, mixte béton-acier, bâtiment complexe et pont à haubans : modèles enregistrés au format .tsa, calculés par OpenSees, capturés dans l’application et accompagnés de leurs notes de calcul. Exemples pédagogiques, non destinés à la construction.'
-              : 'Reinforced concrete, mixed concrete-steel, complex building and cable-stayed bridge: models saved in the .tsa format, analysed with OpenSees, captured in the application and provided with their design reports. Teaching examples, not intended for construction.'}
-          </p>
-        </div>
-        <ShowcaseProjects />
-
-        <div className="mt-16 max-w-3xl mb-8">
-          <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-            {language === 'fr' ? 'Trois modèles filaires' : 'Three wireframe models'}
-          </h3>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            {language === 'fr'
-              ? 'Un pont en treillis, un hangar et un bâtiment construits uniquement en barres, en représentation filaire analytique.'
-              : 'A truss bridge, a hangar and a building made of members only, in analytical wireframe display.'}
-          </p>
-        </div>
-        <DemoProjects headingLevel="h4" />
-      </section>
-
-      {/* Engineering Workflow Interactive Section */}
-      <section className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tsa-blue-500/10 text-xs font-semibold text-tsa-blue-600 dark:text-tsa-cyan-400 mb-3">
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>{language === 'fr' ? 'Méthodologie Déterministe' : 'Deterministic Methodology'}</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {t.workflow.title}
-          </h2>
-          <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400">
-            {t.workflow.subtitle}
-          </p>
-        </div>
-
-        <EngineeringWorkflow />
-      </section>
-
-      {/* Features Overview Preview */}
-      <section className="py-16 sm:py-24 bg-slate-100/50 dark:bg-tsa-navy-900/40 border-t border-slate-200/80 dark:border-slate-800/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div>
-              <div className="text-xs font-mono font-semibold uppercase tracking-wider text-tsa-blue-600 dark:text-tsa-cyan-400 mb-2">
-                {language === 'fr' ? 'Modules & Capacités' : 'Modules & Capabilities'}
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                {language === 'fr' ? 'Conçu pour tous les types d\'ouvrages' : 'Engineered for Every Structure'}
-              </h2>
-            </div>
-            <Button href="/features" variant="outline" icon={<ArrowRight className="w-4 h-4" />} iconPosition="right">
-              {language === 'fr' ? 'Voir toutes les fonctionnalités' : 'Explore All Features'}
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {previewFeatures.map((feat) => (
-              <Card key={feat.id} hoverEffect className="p-6 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    {(() => {
-                      const cat = featureCategory(feat.category);
-                      return (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                          {cat.tsa ? <TsaIcon name={cat.tsa} size={14} /> : <cat.icon className="w-3.5 h-3.5" aria-hidden />}
-                          {cat.label[language]}
-                        </span>
-                      );
-                    })()}
-                    <Badge status={feat.status} size="sm" />
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
-                    {language === 'fr' ? feat.nameFr : feat.name}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {language === 'fr' ? feat.descriptionFr : feat.descriptionEn}
-                  </p>
-                </div>
-                {feat.tags && (
-                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/60 flex flex-wrap gap-1.5">
-                    {feat.tags.map((tag, idx) => (
-                      <span
-                        key={idx}
-                        className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-400"
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Co-Engineering AI Teaser Section */}
-      <section className="py-20 lg:py-28 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative rounded-3xl p-8 sm:p-12 lg:p-16 bg-gradient-to-br from-slate-900 via-tsa-navy-900 to-slate-950 border border-slate-700/80 shadow-2xl overflow-hidden tech-glow">
-            {/* Background vector lines */}
-            <div className="absolute inset-0 bg-cad-grid opacity-30 pointer-events-none" />
-
-            <div className="relative z-10 max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-xs font-semibold text-tsa-cyan-300 mb-6">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{t.coEngineeringTeaser.badge}</span>
-              </div>
-
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight mb-6">
-                {t.coEngineeringTeaser.title}
-              </h2>
-
-              <p className="text-base sm:text-lg text-slate-300 leading-relaxed mb-8">
-                {t.coEngineeringTeaser.description}
-              </p>
-
-              <div className="space-y-3 mb-8">
-                {[
-                  t.coEngineeringTeaser.bullet1,
-                  t.coEngineeringTeaser.bullet2,
-                  t.coEngineeringTeaser.bullet3,
-                ].map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-3 text-sm text-slate-200">
-                    <CheckCircle2 className="w-4 h-4 text-tsa-cyan-400 shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4">
-                <Button href="/co-engineering" variant="glow" size="lg" icon={<ArrowRight className="w-4 h-4" />} iconPosition="right">
-                  {t.coEngineeringTeaser.cta}
-                </Button>
-                <div className="text-xs text-slate-400 flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  <span>
-                    {language === 'fr'
-                      ? 'L\'ingénieur reste le seul signataire légal et responsable'
-                      : 'Licensed engineer remains the sole legal decision maker'}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Pre-Release Downloads & GitHub Call to Action */}
-      <section className="py-16 bg-slate-50 dark:bg-tsa-navy-950 border-t border-slate-200 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-4">
-            {language === 'fr'
-              ? 'Prêt à Découvrir Tsaraloha Structural Analysis ?'
-              : 'Ready to Experience Tsaraloha Structural Analysis?'}
-          </h2>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl mx-auto mb-8">
-            {language === 'fr'
-              ? 'Consultez la feuille de route, explorez les sources C++20 sur GitHub ou rejoignez le programme de test pré-release.'
-              : 'Review the development roadmap, inspect the C++20 sources on GitHub, or join the pre-release testing program.'}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Button href="/downloads" variant="primary" size="lg" icon={<Download className="w-4 h-4" />}>
-              {language === 'fr' ? 'Accéder aux Téléchargements' : 'Go to Downloads'}
-            </Button>
-            <Button href="/roadmap" variant="outline" size="lg" icon={<TrendingUp className="w-4 h-4" />}>
-              {language === 'fr' ? 'Consulter la Roadmap' : 'Explore Roadmap'}
-            </Button>
-            <a
-              href={siteConfig.urls.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-slate-300 dark:border-slate-700 hover:border-slate-400 text-sm font-medium text-slate-700 dark:text-slate-200"
-            >
-              <GithubIcon className="w-4 h-4" />
-              <span>{language === 'fr' ? 'Dépôt GitHub' : 'GitHub repository'}</span>
-            </a>
-          </div>
-        </div>
-      </section>
-    </div>
+    </>
   );
-};
+}

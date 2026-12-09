@@ -21,9 +21,8 @@ and supports, apply loads, and analyse it with a finite element engine.
 | Surface loads | Planned | |
 | Load cases, combinations, self-weight | Available | |
 | 3D linear static analysis (OpenSees 3.8.0) | Available | External executable |
-| Nonlinear static analysis | Experimental | |
 | Plane frame engine (Custom2D) | Experimental | |
-| Dynamic analysis | Not available | Removed from the current version |
+| Modal analysis | Development source | Check the revision and engine |
 | Finite element meshing (Gmsh): members, slabs, walls, footings | Available | Only member elements are sent to the analysis |
 | Mesh display and inspection in the 3D view | Available | Display modes, filters, cut, selection, displacements on the mesh |
 | PDF and HTML calculation report | Available | |

@@ -92,8 +92,8 @@ VITE_BASE_PATH=/Tsaraloha-Web/ npm run preview
 
 Sous Git Bash, préfixer ces commandes par `MSYS_NO_PATHCONV=1`.
 
-Audit visuel du site construit (Chrome requis, aucune dépendance) : pages et résolutions 1920, 1366, 1024 et
-390 px, erreurs de console, images cassées, débordements, noms accessibles, liens internes, menus et clavier.
+Audit visuel du site construit dans Chrome ou Edge aux largeurs 1920, 1366, 768 et 390 px.
+Il vérifie notamment la console, les images, les liens internes, la recherche, les formulaires et le clavier.
 
 ```bash
 npm run build && npx vite preview --port 4179   # dans un terminal
@@ -104,10 +104,9 @@ Les captures et `report.json` sont écrits dans `audit-out/` (ignoré par Git).
 
 ## 7. Publier
 
-1. Fusionner la branche dans `main`.
-2. Pousser `main` : le flux `.github/workflows/deploy.yml` construit le site et le publie sur GitHub Pages.
-3. Dans les réglages du dépôt, **Pages** doit avoir la source « GitHub Actions ».
-4. Vérifier ensuite quelques adresses directes, par exemple `/docs/loading/distributed-loads`.
+1. Sélectionner GitHub Actions comme source dans les réglages Pages du dépôt.
+2. Après autorisation de publication, lancer manuellement le workflow `.github/workflows/deploy.yml` sur la branche approuvée.
+3. Vérifier quelques adresses directes dans les deux langues, par exemple `/docs/loading/distributed-loads/` et sa variante sous `/fr/`.
 
 Une construction échoue si `check:docs` trouve une erreur : aucune page cassée n'est publiée.
 

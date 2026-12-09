@@ -145,14 +145,12 @@ for (const product of config.products) {
       const entry = await readRelease(product, r, problems);
       if (entry) releases.push(entry);
     }
-    const directList = directReleases?.products?.[product.id]?.releases ?? [];
+    // Une publication GitHub validée prime sur l’instantané. Une entrée GitHub rejetée
+    // (empreinte ou fichier invalide) ne doit pas redevenir téléchargeable via le cache.
+    const directList = (directReleases?.products?.[product.id]?.releases ?? [])
+      .filter((direct) => !list.some((release) => release.tag_name === direct.tag));
     for (const d of directList) {
-      const idx = releases.findIndex((r) => r.tag === d.tag);
-      if (idx === -1) {
-        releases.push(d);
-      } else {
-        releases[idx] = { ...releases[idx], ...d };
-      }
+      releases.push(d);
     }
     releases.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
     output.products[product.id] = { repo: product.releaseRepo, checkedAt: output.generatedAt, stale: false, releases };

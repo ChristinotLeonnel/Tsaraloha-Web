@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { root, deployment } from './docs-lib.mjs';
+import { root, deployment, loadPages, appRoutes } from './docs-lib.mjs';
 
 let passed = 0;
 const failures = [];
@@ -32,8 +32,9 @@ try {
     check(`catégorie ${cat.id} : page d'accueil`, !!catalog.findPage(`/docs/${cat.id}`, 'fr'));
   const exact = catalog.findPage('/docs/loading/distributed-loads', 'fr');
   check('findPage : page française', exact && !exact.fallback && exact.page.title === 'Charges réparties');
-  const fallback = catalog.findPage('/docs/loading/distributed-loads', 'en');
-  check('findPage : repli en → fr signalé', fallback && fallback.fallback === true && fallback.page.language === 'fr');
+  const articles = catalog.allDocPages.filter((p) => p.language === 'en');
+  check('catalogue : correspondance des parcours anglais et français',
+    articles.length === frPages.length && frPages.every((p) => articles.some((article) => article.path === p.path)));
   const translated = catalog.findPage('/docs/getting-started/introduction', 'en');
   check('findPage : page anglaise sans repli', translated && !translated.fallback && translated.page.language === 'en');
   check('findPage : barre oblique finale tolérée', !!catalog.findPage('/docs/modeling/nodes/', 'fr'));
@@ -63,7 +64,7 @@ try {
   check('recherche : « poids propre »', top('poids propre')[0] === '/docs/loading/self-weight');
   check('recherche : terme inconnu', top('zzzxqw').length === 0);
   check('recherche : requête trop courte', top('a').length === 0);
-  check('recherche : anglais avec repli', top('IFC', 'en').includes('/docs/bim/ifc'));
+  check('recherche : résultats en anglais', top('IFC', 'en').includes('/docs/bim/ifc'));
 
   // ── Rendu Markdown ──
   const render = (source) => renderToStaticMarkup(React.createElement(md.Markdown, { source }));
@@ -87,11 +88,37 @@ const dist = join(root, 'dist');
 if (existsSync(join(dist, 'index.html'))) {
   for (const route of ['docs', 'docs/loading/distributed-loads', 'docs/troubleshooting', 'support', 'downloads']) {
     const file = join(dist, ...route.split('/'), 'index.html');
-    const ok = existsSync(file) && readFileSync(file, 'utf8').includes('<div id="root">');
+    const ok = existsSync(file) && /<div id="root"[^>]+><div[^>]+class="platform"/.test(readFileSync(file, 'utf8'));
     check(`construction : /${route} servi directement`, ok);
   }
   const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
-  check('plan du site : adresses propres', sitemap.includes(`${deployment.siteUrl}/docs/modeling/selection</loc>`) && !sitemap.includes('?/'));
+  check('plan du site : adresses propres', sitemap.includes(`${process.env.TSA_SITE_URL || deployment.siteUrl}/fr/docs/modeling/selection/</loc>`) && !sitemap.includes('?/'));
+  const bilingual = readFileSync(join(dist, 'fr', 'gallery', 'index.html'), 'utf8');
+  check('construction : variantes linguistiques', bilingual.includes('lang="fr"') && bilingual.includes('hreflang="en"') && bilingual.includes('hreflang="x-default"'));
+  const base = process.env.VITE_BASE_PATH || (process.env.GITHUB_ACTIONS ? deployment.basePath : '/');
+  const routes = new Set([...appRoutes(), ...loadPages().map((p) => p.path)]);
+  const broken = new Set();
+  for (const route of routes) {
+    for (const lang of ['', 'fr']) {
+      const file = join(dist, lang, route.slice(1), 'index.html');
+      if (!existsSync(file)) {
+        broken.add(file);
+        continue;
+      }
+      const html = readFileSync(file, 'utf8');
+      for (const match of html.matchAll(/<(?:a|img|link|script)\b[^>]*?\s(?:href|src)="(\/[^"]+)"/g)) {
+        const href = match[1];
+        if (!href.startsWith(base)) {
+          broken.add(href);
+          continue;
+        }
+        const path = decodeURIComponent(href.slice(base.length).split(/[?#]/)[0]);
+        const target = join(dist, path.endsWith('/') || !path ? path + 'index.html' : path);
+        if (!existsSync(target)) broken.add(href);
+      }
+    }
+  }
+  check('construction : actifs et liens locaux des deux langues', broken.size === 0, [...broken].slice(0, 12).join(', '));
   check('construction : 404.html présent', existsSync(join(dist, '404.html')));
 } else {
   console.warn('avertissement : dist/ absent, tests de construction ignorés (lancer npm run build).');

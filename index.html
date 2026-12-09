@@ -1,70 +1,19 @@
 <!doctype html>
-<html lang="fr" class="dark">
+<html lang="en" class="light">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TSA — Tsaraloha Structural Analysis | Advanced Structural Modeling & FEM</title>
-    <meta name="description" content="Tsaraloha Structural Analysis (TSA) is a modern engineering software for 3D structural modeling, finite element analysis with OpenSees, BIM interoperability, and AI co-engineering." />
-    <meta name="keywords" content="structural engineering, civil engineering, finite element analysis, OpenSees, FEM, CAD, BIM, structural analysis, 3D modeling, Eurocodes, AISC, frame analysis" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#101d32" />
     <meta name="author" content="Christinot Leonnel Tsaraloha" />
-    
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://christinotleonnel.github.io/Tsaraloha-Web/" />
-    <meta property="og:title" content="TSA — Tsaraloha Structural Analysis" />
-    <meta property="og:description" content="Model. Analyze. Understand. Engineer. Modern 3D structural analysis software powered by OpenSees & OpenCASCADE." />
-    <meta property="og:image" content="%BASE_URL%images/tsa/og-tsa-pont.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Capture de TSA : pont en treillis de trois travées en vue 3D filaire" />
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:title" content="TSA — Tsaraloha Structural Analysis" />
-    <meta property="twitter:description" content="Model. Analyze. Understand. Engineer. Modern 3D structural analysis software powered by OpenSees & OpenCASCADE." />
-    <meta property="twitter:image" content="%BASE_URL%images/tsa/og-tsa-pont.jpg" />
-
-    <!-- Icons -->
+    <title>TSA | Structural Analysis Software</title>
+    <meta name="description" content="Tsaraloha Structural Analysis is structural modeling and finite element analysis software for Windows." />
+    <!-- tsa-metadata -->
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
-    <link rel="icon" type="image/x-icon" href="%BASE_URL%assets/branding/TSA.ico" sizes="any" />
     <link rel="apple-touch-icon" sizes="256x256" href="%BASE_URL%assets/branding/TSA_app_256x256.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%assets/branding/TSA_app_32x32.png" />
     <link rel="manifest" href="%BASE_URL%site.webmanifest" />
-    <meta name="theme-color" content="#060913" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-    <meta name="application-name" content="TSA" />
-
-    <!-- Polices : hébergées avec le site (Fontsource, voir src/main.tsx). -->
-
-    <!-- Liens profonds GitHub Pages (spa-github-pages, MIT) : 404.html renvoie vers « /?/chemin&requête » ;
-         on rétablit ici l'adresse propre avant le démarrage de l'application. -->
-    <script>
-      (function (l) {
-        if (l.search[1] === '/') {
-          var decoded = l.search.slice(1).split('&').map(function (s) {
-            return s.replace(/~and~/g, '&');
-          }).join('?');
-          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
-        }
-      })(window.location);
-    </script>
-
-    <!-- Theme initialization script (prevents flash of white) -->
-    <script>
-      (function() {
-        try {
-          const theme = localStorage.getItem('tsa_theme') || 'dark';
-          const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          if (isDark) {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
-        } catch (e) {}
-      })();
-    </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 dark:bg-tsa-navy-950 dark:text-slate-100 min-h-screen selection:bg-tsa-blue-600 selection:text-white transition-colors duration-200">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,15 +1,7 @@
 name: Deploy TSA Web to GitHub Pages
 
 on:
-  push:
-    branches: [ "main" ]
   workflow_dispatch:
-  # Déclenché par le flux de publication des logiciels après une nouvelle Release.
-  repository_dispatch:
-    types: [ software-release ]
-  # Nouvelles versions publiées dans Setup-Livrable : visibles sur le site au plus tard six heures après.
-  schedule:
-    - cron: '17 */6 * * *'
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
@@ -36,7 +28,7 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci || npm install
+        run: npm ci
 
       # Versions publiées lues côté serveur ; --strict arrête le déploiement si GitHub ne répond pas,
       # plutôt que de publier des téléchargements non actualisés.
@@ -47,13 +39,6 @@ jobs:
 
       - name: Build static site
         run: npm run build
-        env:
-          VITE_BASE_PATH: /Tsaraloha-Web/
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      # Documentation du moteur Fem3D : publiée par son propre dépôt (TSA-3D-FEM-Engine,
-      # https://christinotleonnel.github.io/TSA-3D-FEM-Engine/). L'ancienne copie /fem3d/ (2026-10-19) est redirigée
-      # vers ce site par public/fem3d/index.html et public/404.html.
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

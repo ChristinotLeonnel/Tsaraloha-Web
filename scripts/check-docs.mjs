@@ -68,7 +68,7 @@ for (const p of pages.filter((x) => x.language === 'en')) {
 // Registre d'aide de TSA (dépôt voisin) : chaque identifiant doit mener à une page existante.
 const registry = tsaHelpTopics();
 if (!registry) {
-  warnings.push('Registre d’aide de TSA introuvable (../TSA/src/Help/HelpTopics.cpp) : correspondance non vérifiée.');
+  warnings.push('Registre d’aide de TSA introuvable : utilisez TSA_HELP_TOPICS pour fournir un instantané de HelpTopics.cpp.');
 } else {
   const seen = new Set();
   for (const { id, path } of registry.topics) {

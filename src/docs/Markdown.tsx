@@ -39,7 +39,7 @@ export function extractToc(markdown: string): TocEntry[] {
 
 /** Lien sûr : route interne, ancre, ou HTTPS externe ; tout autre schéma est rendu en texte. */
 function renderLink(label: React.ReactNode, href: string, key: string): React.ReactNode {
-  if (href.startsWith('/')) {
+  if (/^\/(?![\\/])/.test(href)) {
     return (
       <Link key={key} to={href} className="text-tsa-blue-600 dark:text-tsa-cyan-400 underline underline-offset-2 hover:no-underline">
         {label}
@@ -83,9 +83,10 @@ export function renderInline(text: string, keyPrefix = 'i'): React.ReactNode[] {
     } else if (token.startsWith('![')) {
       const m = token.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
       const src = m?.[2] ?? '';
-      if (src.startsWith('https://') || src.startsWith('/')) {
+      const local = /^\/(?![\\/])/.test(src);
+      if (src.startsWith('https://') || local) {
         out.push(
-          <img key={key} src={src} alt={m?.[1] ?? ''} loading="lazy" className="rounded-xl border border-slate-200 dark:border-slate-800 my-4 max-w-full" />,
+          <img key={key} src={local ? import.meta.env.BASE_URL + src.slice(1) : src} alt={m?.[1] ?? ''} loading="lazy" className="rounded-xl border border-slate-200 dark:border-slate-800 my-4 max-w-full" />,
         );
       }
     } else if (token.startsWith('[')) {

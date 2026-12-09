@@ -153,12 +153,12 @@ const DocSearch: React.FC<{ language: DocLanguage; onNavigate?: () => void }> = 
   const inputRef = useRef<HTMLInputElement>(null);
   const hits = useMemo(() => searchDocs(query, language), [query, language]);
 
-  // « / » ou Ctrl+K place le curseur dans la recherche.
+  // « / » ouvre la recherche documentaire. Ctrl+K est réservé à la recherche du site.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const typing = !!target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
-      if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+      if (e.key === '/' && !typing && !document.querySelector('dialog[open]') && inputRef.current?.getClientRects().length) {
         e.preventDefault();
         inputRef.current?.focus();
       }
@@ -219,7 +219,7 @@ const DocSearch: React.FC<{ language: DocLanguage; onNavigate?: () => void }> = 
             <p className="p-3 text-sm text-slate-500">{t.noResult}</p>
           ) : (
             <>
-              <p className="px-3 pt-2 text-[11px] text-slate-400">
+              <p className="px-3 pt-2 text-[11px] text-slate-600 dark:text-slate-400">
                 {hits.length} {t.results}
               </p>
               {hits.map((hit, i) => (
@@ -281,13 +281,13 @@ const Sidebar: React.FC<{ language: DocLanguage; currentPath: string; onNavigate
                       aria-current={active ? 'page' : undefined}
                       className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-[13px] transition-colors ${
                         active
-                          ? 'bg-tsa-blue-600/10 dark:bg-tsa-blue-600/20 text-tsa-blue-600 dark:text-tsa-cyan-300 font-semibold'
+                          ? 'bg-tsa-blue-600/10 dark:bg-tsa-blue-600/20 text-[var(--site-link)] font-semibold'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
                       }`}
                     >
                       <span>{p.title}</span>
                       {p.status !== 'available' && (
-                        <span className="text-[10px] uppercase text-slate-400">{statusLabel[p.status][language]}</span>
+                        <span className="text-[10px] uppercase text-slate-600 dark:text-slate-400">{statusLabel[p.status][language]}</span>
                       )}
                     </Link>
                   </li>
@@ -445,7 +445,7 @@ const DocArticleView: React.FC<{ page: DocPage; fallback: boolean; language: Doc
             >
               <ArrowLeft className="w-4 h-4 text-tsa-blue-600 dark:text-tsa-cyan-400" aria-hidden />
               <span>
-                <span className="block text-[10px] uppercase text-slate-400">{t.previous}</span>
+                <span className="block text-[10px] uppercase text-slate-600 dark:text-slate-400">{t.previous}</span>
                 <span className="font-semibold">{previous.title}</span>
               </span>
             </Link>
@@ -459,7 +459,7 @@ const DocArticleView: React.FC<{ page: DocPage; fallback: boolean; language: Doc
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-tsa-blue-500 text-sm text-right ml-auto"
             >
               <span>
-                <span className="block text-[10px] uppercase text-slate-400">{t.next}</span>
+                <span className="block text-[10px] uppercase text-slate-600 dark:text-slate-400">{t.next}</span>
                 <span className="font-semibold">{next.title}</span>
               </span>
               <ArrowRight className="w-4 h-4 text-tsa-blue-600 dark:text-tsa-cyan-400" aria-hidden />
@@ -481,7 +481,7 @@ const DocArticleView: React.FC<{ page: DocPage; fallback: boolean; language: Doc
       {toc.length > 1 && (
         <aside className="hidden xl:block">
           <nav aria-label={t.toc} className="sticky top-24 text-sm">
-            <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 mb-2">{t.toc}</p>
+            <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">{t.toc}</p>
             <ul className="space-y-1.5 border-l border-slate-200 dark:border-slate-800">
               {toc.map((entry) => (
                 <li key={entry.id} className={entry.level === 3 ? 'pl-6' : 'pl-3'}>
@@ -533,9 +533,14 @@ export const DocsPage: React.FC = () => {
 
   // Ancre présente dans l'adresse (#section) : défilement après rendu.
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    const hash = window.location.hash.slice(1);
+    let id = hash;
+    try {
+      id = decodeURIComponent(hash);
+    } catch {
+      // A malformed URL fragment has no matching heading.
+    }
     if (id && !id.startsWith('/')) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
-    setMenuOpen(false);
   }, [path]);
 
   return (

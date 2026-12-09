@@ -22,9 +22,8 @@ finis. Les résultats s'affichent dans la vue 3D, dans des tableaux et dans une 
 | Charges surfaciques | Prévu | Pas encore de charge sur dalle |
 | Cas de charge, combinaisons, poids propre | Disponible | Catégories et combinaisons inspirées de l'EN 1990 |
 | Analyse statique linéaire 3D (OpenSees) | Disponible | OpenSees 3.8.0, exécutable externe |
-| Analyse statique non linéaire (OpenSees) | Expérimental | Options avancées du moteur |
 | Analyse d'ossatures planes (Custom2D) | Expérimental | Portiques et treillis plans |
-| Analyse dynamique (modale, temporelle) | Non disponible | Retirée de la version actuelle |
+| Analyse modale | Code de développement | Vérifier la révision et le moteur |
 | Maillage éléments finis (Gmsh) : barres, dalles, voiles, semelles | Disponible | Seuls les éléments des barres sont transmis au calcul |
 | Affichage et inspection du maillage dans la vue 3D | Disponible | Modes, filtres, coupe, sélection, déplacements sur le maillage |
 | Note de calcul PDF et HTML | Disponible | Générée à partir des résultats |

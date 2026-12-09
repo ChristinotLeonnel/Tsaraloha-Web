@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-20T10:40:24.610Z",
+  "generatedAt": "2026-12-09T03:31:30.351Z",
   "products": {
     "tsa": {
       "repo": "ChristinotLeonnel/Setup-Livrable",
-      "checkedAt": "2026-10-20T10:40:24.610Z",
+      "checkedAt": "2026-12-09T03:31:30.351Z",
       "stale": false,
       "releases": [
         {
@@ -11,9 +11,9 @@
           "version": "0.1.0",
           "channel": "stable",
           "title": "TSA 0.1.0 — Version Officielle Windows",
-          "publishedAt": "2026-10-20T10:00:00Z",
-          "notes": "Version officielle initiale de Tsaraloha Structural Analysis (TSA) pour Windows 64 bits.\n\nFonctionnalités incluses :\n- Modélisation géométrique 3D interactive basée sur le noyau OpenCASCADE 8.0.1 (B-Rep, solides, sections personnalisées).\n- Solveur éléments finis OpenSees 3.8.0 intégré pour l'analyse élastique linéaire, non-linéaire, modale et sismique.\n- Mailleur automatique Gmsh 4.15.2 pour la discrétisation éléments finis 1D, 2D et 3D.\n- Support des formats industriels : importation et exportation IFC 2x3 / IFC4 via IfcOpenShell 0.9.0, DXF, VTK, CSV.\n- Interface ruban moderne développée avec Qt 6.11, support des écrans haute résolution (DPI scaling) et thèmes d'ingénierie.\n- Générateur de notes de calcul et de rapports d'ingénierie exportables en PDF.\n- Installateur Windows professionnel autonome avec association de fichiers .tsa et intégration de miniatures dans l'Explorateur Windows.",
-          "pageUrl": "/downloads/tsa",
+          "publishedAt": "2026-10-20T10:00:16Z",
+          "notes": "Version officielle initiale de Tsaraloha Structural Analysis (TSA) pour Windows 64 bits.\n\nContenu du package :\n- `TSA-0.1.0-windows-x64-setup.exe` : Installateur Windows officiel autonome (138854695 octets).\n- `SHA256SUMS.txt` : Empreinte cryptographique de contrôle d'intégrité.\n\nEmpreinte SHA-256 certifiée :\n```\n485183654db481f56c2a0b3a0f0c40cbe69cbc539d2c8a83e11a13dfde264269  TSA-0.1.0-windows-x64-setup.exe\n```\n\nMoteurs inclus et fonctionnalités :\n- Modélisation géométrique 3D OpenCASCADE 8.0.1 (B-Rep, solides, sections).\n- Solveur de structure éléments finis OpenSees 3.8.0 intégré.\n- Mailleur volumique et surfacique Gmsh 4.15.2.\n- Support du format BIM IFC via IfcOpenShell 0.9.0.\n- Interface moderne Qt 6.11 avec support écrans haute résolution (HiDPI).\n- Association automatique des fichiers de projet .tsa et aperçus d'explorateur Windows.\n- Graphismes officiels d'installation avec symbole « T » Tsaraloha.",
+          "pageUrl": "https://github.com/ChristinotLeonnel/Setup-Livrable/releases/tag/tsa-v0.1.0",
           "checksumsUrl": "https://github.com/ChristinotLeonnel/Setup-Livrable/releases/download/tsa-v0.1.0/SHA256SUMS.txt",
           "assets": [
             {
@@ -24,7 +24,7 @@
               "os": "windows",
               "arch": "x64",
               "format": "installer",
-              "downloads": 0
+              "downloads": 4
             }
           ]
         }
@@ -32,7 +32,7 @@
     },
     "tsalab": {
       "repo": "ChristinotLeonnel/Setup-Livrable",
-      "checkedAt": "2026-10-20T10:40:24.610Z",
+      "checkedAt": "2026-12-09T03:31:30.351Z",
       "stale": false,
       "releases": []
     }

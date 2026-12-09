@@ -15,9 +15,9 @@ helpIds: [analysis.engines]
 | Version | 3.8.0 |
 | Dimension | 3D |
 | Éléments | poutres, poteaux, treillis, câbles, appuis élastiques |
-| Calcul | statique linéaire ; statique non linéaire en option expérimentale |
+| Calcul de référence | statique linéaire |
 
-TSA lit la version de l'exécutable installé. S'il manque, TSA propose de le télécharger.
+Vérifiez la présence du moteur dans le paquet ou dans son manifeste. La disponibilité dépend de la distribution.
 
 ## Custom2D
 
@@ -34,7 +34,7 @@ OpenSees reste le moteur 3D par défaut tant que sa qualification n'est pas term
 Documentation complète (livre technique, parcours d'apprentissage, validation), publiée par le dépôt du moteur :
 [site de la documentation Fem3D](https://christinotleonnel.github.io/TSA-3D-FEM-Engine/).
 
-## Analyse dynamique
+## Périmètre du code de développement
 
-L'analyse modale, la poussée progressive et l'analyse temporelle ne sont **pas disponibles** dans la
-version actuelle.
+La révision auditée documente aussi un calcul modal avec OpenSees. Consultez le [périmètre de l’analyse](/analysis)
+pour distinguer ce code du flux statique linéaire utilisé dans les exemples publiés.

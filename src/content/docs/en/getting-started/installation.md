@@ -10,25 +10,19 @@ helpIds: []
 ---
 ## Official Download
 
-TSA is distributed as a standalone Windows installer on the official
-[Download TSA](/downloads/tsa) page.
-
-> [!IMPORTANT]
-> Only download TSA from the official Tsaraloha website or certified direct storage. No third-party account or developer toolchain (Visual Studio, CMake) is required.
+The [Download TSA](/downloads) page lists the published Windows installer and its SHA-256 checksum.
 
 ## Installation Steps
 
-1. Download the official `TSA-0.1.0-windows-x64-setup.exe` package.
+1. Download the published package for Windows x64.
 2. *(Recommended)* Verify the cryptographic SHA-256 checksum with PowerShell to confirm binary integrity.
-3. Launch the installer and follow the Tsaraloha Software setup wizard.
-4. Select destination directory (default is `C:\Program Files\Tsaraloha Software\TSA` or local user directory).
-5. The wizard associates the `.tsa` file extension and creates Start Menu and Desktop shortcuts.
+3. Run the installer and follow the setup wizard. Review the installation location and options displayed by that package.
 
 ## After Installation
 
-1. Launch TSA from the Start Menu or Desktop shortcut.
-2. Create a new model or open an existing `.tsa` example project.
-3. Integrated engineering engines (OpenCASCADE, OpenSees, Gmsh) are ready for immediate use.
+1. Launch TSA from the Start menu.
+2. Create a new model or open a `.tsa` project from the [gallery](/gallery).
+3. Before running an analysis, check the package notes for solver availability.
 
 ## See Also
 

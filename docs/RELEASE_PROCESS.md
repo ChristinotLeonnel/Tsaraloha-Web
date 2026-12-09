@@ -115,4 +115,5 @@ Le script confirme :
    cmd /c "npm.cmd run build"
    ```
 3. **Déploiement sur GitHub Pages / Cloudflare Pages** :
-   Un simple `git push origin main` déclenche l'actualisation automatique du site officiel.
+   Après autorisation de publication, déclencher manuellement le workflow GitHub Pages de la branche approuvée.
+   Le site statique peut aussi être servi depuis `dist/` par l’hébergeur sélectionné. Voir le [guide de déploiement](PLATEFORME_TSA.md).

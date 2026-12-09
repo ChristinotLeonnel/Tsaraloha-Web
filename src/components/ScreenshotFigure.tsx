@@ -69,35 +69,38 @@ interface LightboxProps {
 export const Lightbox: React.FC<LightboxProps> = ({ ids, start, onClose }) => {
   const { language } = useLanguage();
   const [index, setIndex] = useState(Math.max(0, ids.indexOf(start)));
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const shot: Screenshot = screenshotById(ids[index]);
   const step = useCallback((d: number) => setIndex((i) => (i + d + ids.length) % ids.length), [ids.length]);
 
   useEffect(() => {
+    const dialog = dialogRef.current!;
     const previous = document.activeElement as HTMLElement | null;
+    dialog.showModal();
     closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowRight') step(1);
-      else if (e.key === 'ArrowLeft') step(-1);
-    };
-    document.addEventListener('keydown', onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener('keydown', onKey);
+      if (dialog.open) dialog.close();
       document.body.style.overflow = overflow;
       previous?.focus();
     };
-  }, [onClose, step]);
+  }, []);
 
   const fr = language === 'fr';
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
       aria-label={shot.caption[language]}
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-950/95 p-3 sm:p-8"
+      className="image-dialog"
+      onCancel={(e) => { e.preventDefault(); onClose(); }}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          step(e.key === 'ArrowRight' ? 1 : -1);
+        }
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -106,7 +109,7 @@ export const Lightbox: React.FC<LightboxProps> = ({ ids, start, onClose }) => {
         ref={closeRef}
         type="button"
         onClick={onClose}
-        className="absolute top-3 right-3 inline-flex items-center justify-center w-10 h-10 rounded-lg bg-white/10 text-white hover:bg-white/20"
+        className="absolute top-3 right-3 inline-flex items-center justify-center w-11 h-11 rounded-lg bg-white/10 text-white hover:bg-white/20"
         aria-label={fr ? 'Fermer' : 'Close'}
       >
         <X className="w-5 h-5" aria-hidden />
@@ -120,20 +123,20 @@ export const Lightbox: React.FC<LightboxProps> = ({ ids, start, onClose }) => {
       />
       <div className="mt-3 flex items-center gap-3 text-sm text-slate-200">
         {ids.length > 1 && (
-          <button type="button" onClick={() => step(-1)} className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20" aria-label={fr ? 'Capture précédente' : 'Previous screenshot'}>
+          <button type="button" onClick={() => step(-1)} className="inline-flex shrink-0 items-center justify-center w-11 h-11 rounded-lg bg-white/10 hover:bg-white/20" aria-label={fr ? 'Capture précédente' : 'Previous screenshot'}>
             <ChevronLeft className="w-5 h-5" aria-hidden />
           </button>
         )}
-        <p className="text-center max-w-3xl">
+        <p className="text-center max-w-3xl" aria-live="polite">
           {shot.caption[language]}
           {ids.length > 1 && <span className="ml-2 text-slate-400">({index + 1} / {ids.length})</span>}
         </p>
         {ids.length > 1 && (
-          <button type="button" onClick={() => step(1)} className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20" aria-label={fr ? 'Capture suivante' : 'Next screenshot'}>
+          <button type="button" onClick={() => step(1)} className="inline-flex shrink-0 items-center justify-center w-11 h-11 rounded-lg bg-white/10 hover:bg-white/20" aria-label={fr ? 'Capture suivante' : 'Next screenshot'}>
             <ChevronRight className="w-5 h-5" aria-hidden />
           </button>
         )}
       </div>
-    </div>
+    </dialog>
   );
 };

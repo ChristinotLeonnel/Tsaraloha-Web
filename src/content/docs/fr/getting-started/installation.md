@@ -10,25 +10,19 @@ helpIds: []
 ---
 ## Téléchargement officiel
 
-Le logiciel TSA est disponible sous forme d'un installateur Windows autonome sur la page
-[Télécharger TSA](/downloads/tsa).
-
-> [!IMPORTANT]
-> Téléchargez exclusivement TSA depuis le site officiel ou son stockage direct certifié. Aucun compte tiers ni environnement de développement (Visual Studio, CMake) n'est nécessaire.
+La page [Télécharger TSA](/downloads) répertorie l’installateur Windows publié et son empreinte SHA-256.
 
 ## Procédure d'installation
 
-1. Téléchargez le fichier officiel `TSA-0.1.0-windows-x64-setup.exe`.
+1. Téléchargez le paquet publié pour Windows x64.
 2. *(Recommandé)* Vérifiez l'empreinte de sécurité SHA-256 avec PowerShell pour confirmer l'intégrité du fichier.
-3. Exécutez l'installateur et suivez les étapes de l'assistant de Tsaraloha Software.
-4. Choisissez le répertoire d'installation (par défaut `C:\Program Files\Tsaraloha Software\TSA` ou le dossier utilisateur local).
-5. L'assistant associe automatiquement l'extension de projet `.tsa` et crée les raccourcis sur le Bureau et dans le menu Démarrer.
+3. Lancez l’installateur et suivez l’assistant. Vérifiez le dossier d’installation et les options proposées.
 
 ## Après l'installation
 
-1. Lancez TSA depuis le menu Démarrer ou le Bureau.
-2. Créez un nouveau modèle ou ouvrez un fichier `.tsa` d'exemple.
-3. Les moteurs de calcul (OpenCASCADE, OpenSees, Gmsh) sont immédiatement opérationnels sans configuration supplémentaire.
+1. Lancez TSA depuis le menu Démarrer.
+2. Créez un modèle ou ouvrez un fichier `.tsa` de la [galerie](/gallery).
+3. Avant le calcul, consultez les notes du paquet pour vérifier la disponibilité du moteur.
 
 ## Voir aussi
 

@@ -10,12 +10,15 @@ helpIds: [bim.ifc]
 ---
 ## Export
 
+Les schémas et opérations ci-dessous correspondent au code de développement audité.
+
 **Fichier > Exporter IFC** écrit un fichier **IFC 4.3** avec les produits physiques, le modèle
 analytique, les matériaux, les profils et les jeux de propriétés.
 
 ## Import
 
 **Fichier > Importer IFC** crée un projet depuis un fichier **IFC2X3**, **IFC4** ou **IFC4X3**.
+La lecture des objets physiques utilise IfcOpenShell lorsque cette bibliothèque est intégrée.
 
 ## Limites connues
 
