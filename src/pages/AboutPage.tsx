@@ -9,7 +9,7 @@ export function AboutPage() {
   const fr = language === 'fr';
   return (
     <>
-      <PageIntro label={fr ? 'LE PROJET' : 'THE PROJECT'} title={fr ? 'À propos de TSA' : 'About TSA'}
+      <PageIntro label={fr ? 'Le projet' : 'The project'} title={fr ? 'À propos de TSA' : 'About TSA'} icon="building-skyscraper"
         intro={fr ? 'Tsaraloha Structural Analysis est un logiciel de bureau consacré à la modélisation, au calcul et à la compréhension du comportement des structures.' : 'Tsaraloha Structural Analysis is a desktop application for modeling, analyzing and understanding the behavior of structures.'} />
       <div className="site-width interior-content detail-layout about-layout">
         <div className="detail-copy">

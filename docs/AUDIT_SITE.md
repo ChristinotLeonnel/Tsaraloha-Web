@@ -25,3 +25,15 @@ Les résultats détaillés et les captures figurent dans audit-out/platform-fina
 - **Support.** Définir un canal privé et une destination de formulaire si le projet souhaite recevoir des demandes confidentielles en dehors des tickets publics.
 - **Accès au code source.** Vérifier les permissions publiques du dépôt source officiel. Son accès anonyme renvoyait HTTP 404 pendant le contrôle direct, tandis que le dépôt de distribution répondait.
 - **Après publication.** Relever les Core Web Vitals de terrain, suivre l’indexation dans Search Console et approfondir la couverture avec un lecteur d’écran.
+
+## Contrôle de la modernisation visuelle
+
+Les 152 routes bilingues ont été chargées dans Chromium à 1366 px. Le contrôle des routes couvre les titres principaux, les liens internes, les médias, le rendu des pictogrammes, les débordements et les erreurs de console. Les tests de documentation ont validé 47 contrôles et la suite Releases est passée.
+
+L’accueil utilise une capture prioritaire et charge à la demande les autres vues. Le décor WebP pèse 16,6 ko sur les petits écrans et 49,7 ko sur les grands. Le sprite technique pèse 3,1 ko. La compilation locale livre environ 100,4 ko de JavaScript et 22,9 ko de CSS après compression gzip pour le chargement initial. La recherche et le lecteur de documentation conservent leurs points de chargement séparés.
+
+Le relevé des routes est enregistré dans `audit-out/modernisation-routes/report.json`. Les ressources graphiques et leur provenance sont détaillées dans le [système visuel](../design-system/tsa-web/MASTER.md).
+
+L’audit final a testé 23 pages à 1366, 768 et 390 px, soit 69 combinaisons, ainsi que 20 interactions. Après correction du contraste de la page 404, axe-core ne signale aucune violation sur les pages de cet échantillon. Les essais incluent le retour de focus, les filtres, la transition native entre deux pages, la prise en compte du mouvement réduit et la copie de l’empreinte SHA-256.
+
+Dans cette série locale sans bridage réseau, le LCP maximal observé est de 336 ms et le CLS maximal de 0,0063. Ces observations décrivent la boucle locale et ne sont pas des données de terrain. Le rapport et les captures sont dans `audit-out/modernisation-final/`.

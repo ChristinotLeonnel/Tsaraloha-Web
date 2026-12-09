@@ -50,6 +50,10 @@ TSA integrates and links against renowned open-source scientific computing and g
 - **License**: ISC License.
 - **Copyright**: © Lucide Contributors.
 
+### 2.6 Tabler Icons
+
+TSA Web uses a curated subset of Tabler Icons 3.56.0 under the MIT License. Copyright © 2020–2026 Paweł Kuna. The embedded sprite and the original license text are under [public/assets/icons/tabler](public/assets/icons/tabler/). [Upstream project](https://github.com/tabler/tabler-icons)
+
 ---
 
 ## 3. Commercial Use & Redistribution Policy

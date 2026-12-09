@@ -8,7 +8,7 @@ export function BimPage() {
   const fr = language === 'fr';
   return (
     <>
-      <PageIntro label={fr ? 'INTEROPÉRABILITÉ' : 'INTEROPERABILITY'} title={fr ? 'Échanges IFC et BIM' : 'IFC and BIM exchange'}
+      <PageIntro label={fr ? 'Interopérabilité' : 'Interoperability'} title={fr ? 'Échanges IFC et BIM' : 'IFC and BIM exchange'} icon="arrows-exchange"
         intro={fr ? 'Le code de développement audité comprend des fonctions de lecture IFC et d’export de modèles. Les opérations et schémas pris en charge sont détaillés ci-dessous.' : 'The audited development source includes IFC reading and model export. The supported operations and schemas are detailed below.'} />
       <div className="site-width interior-content">
         <div className="module-grid two-columns">

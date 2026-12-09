@@ -31,6 +31,7 @@ import type { TsaIconKey } from '../config/tsaIcons';
 import { useLanguage } from '../i18n/LanguageContext';
 import { Link, useRouter } from '../router/RouterContext';
 import { SEOHead } from '../components/SEOHead';
+import { PageIntro } from '../components/PageIntro';
 import { siteConfig } from '../config/site';
 import { docCategories, categoryById } from '../docs/categories';
 import { findPage, pagesOfCategory, neighbours } from '../docs/catalog';
@@ -325,20 +326,15 @@ const DocsHome: React.FC<{ language: DocLanguage }> = ({ language }) => {
   const t = ui[language];
   return (
     <>
-      <SEOHead title={t.docs} description={t.intro} />
-      <h1 className="text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
-        <BookOpen className="w-7 h-7 text-tsa-blue-600 dark:text-tsa-cyan-400" aria-hidden />
-        {t.docs}
-      </h1>
-      <p className="mt-2 text-slate-600 dark:text-slate-400">{t.intro}</p>
-      <div className="mt-8 grid sm:grid-cols-2 gap-4">
+      <h2 className="docs-topics-title">{language === 'fr' ? 'Guides par sujet' : 'Browse by topic'}</h2>
+      <div className="docs-topic-grid grid sm:grid-cols-2 gap-4">
         {docCategories.map((cat) => {
           const count = pagesOfCategory(cat.id, language).filter((p) => p.slug !== 'index').length;
           return (
             <Link
               key={cat.id}
               to={`/docs/${cat.id}`}
-              className="group flex gap-4 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-tsa-surface-card hover:border-tsa-blue-500 dark:hover:border-tsa-cyan-400 hover:-translate-y-0.5 transition-all"
+              className="surface-card docs-topic group"
             >
               <span className="shrink-0 w-10 h-10 rounded-xl bg-tsa-blue-500/10 text-tsa-blue-600 dark:text-tsa-cyan-400 flex items-center justify-center">
                 <CategoryIcon id={cat.id} className="w-5 h-5" size={22} />
@@ -392,7 +388,7 @@ const DocArticleView: React.FC<{ page: DocPage; fallback: boolean; language: Doc
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_14rem] gap-8">
-      <article className="min-w-0">
+      <article className="docs-article min-w-0">
         <SEOHead title={`${page.title} — ${t.docs}`} description={page.description} />
         <Breadcrumb
           label={language === 'fr' ? 'Fil d’Ariane' : 'Breadcrumb'}
@@ -402,7 +398,7 @@ const DocArticleView: React.FC<{ page: DocPage; fallback: boolean; language: Doc
             { label: isCategoryIndex ? (category?.title[language] ?? page.title) : page.title },
           ]}
         />
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white">{page.title}</h1>
+        <h1>{page.title}</h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">{page.description}</p>
         <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
           <StatusBadge status={page.status} language={language} />
@@ -544,24 +540,20 @@ export const DocsPage: React.FC = () => {
   }, [path]);
 
   return (
-    <div className="w-full py-8 lg:py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="lg:hidden mb-4">
-          <button
-            type="button"
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-expanded={menuOpen}
-            aria-controls="docs-sidebar"
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-sm"
-          >
-            {menuOpen ? <X className="w-4 h-4" aria-hidden /> : <Menu className="w-4 h-4" aria-hidden />}
-            {ui[lang].menu}
-          </button>
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-[16rem_minmax(0,1fr)] gap-8 items-start">
-          <aside id="docs-sidebar" className={`${menuOpen ? 'block' : 'hidden'} lg:block lg:sticky lg:top-24 space-y-4`}>
+    <div className="docs-shell">
+      {path === '/docs' && <PageIntro label={lang === 'fr' ? 'Ressources techniques' : 'Technical resources'} title={ui[lang].docs}
+        intro={ui[lang].intro} icon="ruler-measure-2"
+        actions={<><Link to="/docs/getting-started/installation" className="site-button button-cyan">{lang === 'fr' ? 'Installer TSA' : 'Install TSA'}</Link>
+          <Link to="/docs/getting-started/first-model" className="site-button button-ghost">{lang === 'fr' ? 'Première modélisation' : 'Build a first model'}</Link></>} />}
+      <div className="site-width docs-grid">
+          <aside id="docs-sidebar" className="docs-rail">
             <DocSearch language={lang} onNavigate={() => setMenuOpen(false)} />
-            <div className="p-3 rounded-2xl bg-white dark:bg-tsa-surface-card border border-slate-200 dark:border-slate-800 lg:max-h-[calc(100vh-180px)] overflow-y-auto">
+            <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen}
+              aria-controls="docs-chapters" className="site-button button-outline docs-menu-toggle">
+              {menuOpen ? <X className="w-4 h-4" aria-hidden /> : <Menu className="w-4 h-4" aria-hidden />}
+              {ui[lang].menu}
+            </button>
+            <div id="docs-chapters" className={`surface-card docs-chapters ${menuOpen ? 'is-open' : ''}`}>
               <Sidebar language={lang} currentPath={path} onNavigate={() => setMenuOpen(false)} />
             </div>
           </aside>
@@ -574,7 +566,6 @@ export const DocsPage: React.FC = () => {
               <DocNotFound language={lang} />
             )}
           </div>
-        </div>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import '@fontsource-variable/outfit';
 import '@fontsource-variable/jetbrains-mono';
 import './styles/index.css';
 import './styles/platform.css';
+import './styles/experience.css';
 import App from './App';
 import { routeHref, routeLocation } from './router/RouterContext';
 

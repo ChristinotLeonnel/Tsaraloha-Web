@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Tabler Icons 3.56.0, licensed under MIT. See LICENSE.txt. -->
+  <symbol id="cube-3d-sphere" viewBox="0 0 24 24">
+    <path d="M6 17.6l-2 -1.1v-2.5"/>
+    <path d="M4 10v-2.5l2 -1.1"/>
+    <path d="M10 4.1l2 -1.1l2 1.1"/>
+    <path d="M18 6.4l2 1.1v2.5"/>
+    <path d="M20 14v2.5l-2 1.12"/>
+    <path d="M14 19.9l-2 1.1l-2 -1.1"/>
+    <path d="M12 12l2 -1.1"/>
+    <path d="M18 8.6l2 -1.1"/>
+    <path d="M12 12l0 2.5"/>
+    <path d="M12 18.5l0 2.5"/>
+    <path d="M12 12l-2 -1.12"/>
+    <path d="M6 8.6l-2 -1.1"/>
+  </symbol>
+  <symbol id="building-bridge" viewBox="0 0 24 24">
+    <path d="M6 5l0 14"/>
+    <path d="M18 5l0 14"/>
+    <path d="M2 15l20 0"/>
+    <path d="M3 8a7.5 7.5 0 0 0 3 -2a6.5 6.5 0 0 0 12 0a7.5 7.5 0 0 0 3 2"/>
+    <path d="M12 10l0 5"/>
+  </symbol>
+  <symbol id="building-skyscraper" viewBox="0 0 24 24">
+    <path d="M3 21l18 0"/>
+    <path d="M5 21v-14l8 -4v18"/>
+    <path d="M19 21v-10l-6 -4"/>
+    <path d="M9 9l0 .01"/>
+    <path d="M9 12l0 .01"/>
+    <path d="M9 15l0 .01"/>
+    <path d="M9 18l0 .01"/>
+  </symbol>
+  <symbol id="chart-dots-2" viewBox="0 0 24 24">
+    <path d="M3 3v18h18"/>
+    <path d="M7 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+    <path d="M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+    <path d="M16 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+    <path d="M21 3l-6 1.5"/>
+    <path d="M14.113 6.65l2.771 3.695"/>
+    <path d="M16 12.5l-5 2"/>
+  </symbol>
+  <symbol id="ruler-measure-2" viewBox="0 0 24 24">
+    <path d="M12 19.875c0 .621 -.512 1.125 -1.143 1.125h-5.714a1.134 1.134 0 0 1 -1.143 -1.125v-15.875a1 1 0 0 1 1 -1h5.857c.631 0 1.143 .504 1.143 1.125l0 15.75"/>
+    <path d="M12 9h-2"/>
+    <path d="M12 6h-3"/>
+    <path d="M12 12h-3"/>
+    <path d="M12 18h-3"/>
+    <path d="M12 15h-2"/>
+    <path d="M21 3h-4"/>
+    <path d="M19 3v18"/>
+    <path d="M21 21h-4"/>
+  </symbol>
+  <symbol id="grid-4x4" viewBox="0 0 24 24">
+    <path d="M3 6h18"/>
+    <path d="M3 12h18"/>
+    <path d="M3 18h18"/>
+    <path d="M6 3v18"/>
+    <path d="M12 3v18"/>
+    <path d="M18 3v18"/>
+  </symbol>
+  <symbol id="arrows-exchange" viewBox="0 0 24 24">
+    <path d="M7 10h14l-4 -4"/>
+    <path d="M17 14h-14l4 4"/>
+  </symbol>
+  <symbol id="wall" viewBox="0 0 24 24">
+    <path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"/>
+    <path d="M4 8h16"/>
+    <path d="M20 12h-16"/>
+    <path d="M4 16h16"/>
+    <path d="M9 4v4"/>
+    <path d="M14 8v4"/>
+    <path d="M8 12v4"/>
+    <path d="M16 12v4"/>
+    <path d="M11 16v4"/>
+  </symbol>
+  <symbol id="schema" viewBox="0 0 24 24">
+    <path d="M5 2h5v4h-5l0 -4"/>
+    <path d="M15 10h5v4h-5l0 -4"/>
+    <path d="M5 18h5v4h-5l0 -4"/>
+    <path d="M5 10h5v4h-5l0 -4"/>
+    <path d="M10 12h5"/>
+    <path d="M7.5 6v4"/>
+    <path d="M7.5 14v4"/>
+  </symbol>
+  <symbol id="box-model-2" viewBox="0 0 24 24">
+    <path d="M8 8h8v8h-8l0 -8"/>
+    <path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"/>
+  </symbol>
+</svg>

@@ -32,3 +32,20 @@ Les variantes mobiles des éditeurs et leurs Core Web Vitals de terrain n’ont 
 | Hébergement dynamique | Utile à un formulaire privé avec traitement serveur. Le parcours initial prépare un brouillon GitHub que l’utilisateur peut relire. GitHub Pages suffit pour l’ensemble du rendu. |
 
 L’identité de référence associe bleu encre, surfaces claires, accent cyan, typographie géométrique, annotations de dessin et captures réelles. Le site doit permettre quatre actions directes depuis l’accueil. Découvrir les fonctions, examiner les modèles, lire l’aide et obtenir une version publiée.
+
+## Revue de modernisation visuelle
+
+La revue du 9 décembre 2026 compare les pages officielles, les parcours produit et la documentation d’interface. Les marques servent de références fonctionnelles. Les deux images fournies posent une direction visuelle avec du métal brossé, une dominante graphite et bleue et un contraste marqué. La recherche publique n’a pas permis d’associer avec certitude la marque Avenor des images à un site officiel. Les références Avenor utilisées sont donc les deux visuels fournis.
+
+| Référence | Observation et décision pour TSA |
+| --- | --- |
+| Autodesk Revit | Les cas d’usage précèdent des parcours produit, formation et essai. Le titre et les actions restent lisibles à côté des médias. TSA installe les mêmes repères de navigation dans chaque langue. [Autodesk Revit](https://www.autodesk.com/products/revit/overview) |
+| Bentley Systems | La séparation entre présentation produit, documentation, démos et téléchargement facilite l’accès quand le visiteur connaît son objectif. TSA expose les capacités 3D, le calcul et l’IFC dans le menu Produit. [Bentley STAAD](https://www.bentley.com/en/products/staad-pro/) |
+| Dassault Systèmes | SIMULIA distingue les familles de simulation et les workflows. TSA relie chaque promesse de sa présentation à un modèle, une page de capacités ou un guide. [SIMULIA](https://www.3ds.com/products/simulia) |
+| Linear et Vercel | Typographie précise, forte hiérarchie, médias au premier plan et interactions concentrées sur les contrôles. TSA retient une grille régulière, des accents sobres et des transitions courtes. [Linear](https://linear.app/), [Vercel](https://vercel.com/) |
+| Shapr3D et Onshape | Les visuels de présentation s’appuient sur des workflows CAO concrets. TSA propose plusieurs captures et une visionneuse sur l’accueil, puis organise la galerie par projet. [Shapr3D](https://www.shapr3d.com/), [Onshape](https://www.onshape.com/en/) |
+| Dlubal et Tekla | Les modèles, résultats, guides et exemples téléchargeables structurent le parcours technique. TSA garde leurs équivalents accessibles depuis la galerie et le centre de documentation. [Dlubal RFEM](https://www.dlubal.com/en/products/rfem-fea-software/rfem/what-is-rfem), [Tekla User Assistance](https://support.tekla.com/tekla-structural-designer) |
+
+L’examen architectural a confirmé que React/Vite hydrate des documents pré-rendus, que les articles sont chargés par route et que les captures ont des variantes WebP. Les transitions natives entre documents conservent ces liens et ce rendu. L’animation au défilement est progressive, avec prise en charge du mouvement réduit et sans boucle JavaScript au scroll. [Transitions entre documents](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40view-transition), [Accessibilité du mouvement](https://web.dev/learn/accessibility/motion)
+
+Les comparaisons d’icônes ont porté sur Lucide, Tabler et Fluent. Lucide reste en place pour les commandes usuelles. Le paquet officiel Tabler Icons 3.56.0 fournit une sélection de tracés techniques embarqués sous licence MIT, dans un sprite local. Les icônes de commandes TSA restent disponibles dans la documentation. [Lucide](https://lucide.dev/license), [Tabler Icons](https://tabler.io/icons), [Licence Tabler](https://github.com/tabler/tabler-icons/blob/main/LICENSE), [Fluent System Icons](https://github.com/microsoft/fluentui-system-icons)

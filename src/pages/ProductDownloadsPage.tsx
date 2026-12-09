@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDownToLine, ArrowRight, ArrowUpRight, Clipboard, Monitor } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, ArrowUpRight, Clipboard, Monitor, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { PageIntro } from '../components/PageIntro';
 import { Link } from '../router/RouterContext';
@@ -35,7 +35,7 @@ function AssetDetails({ asset }: { asset: ReleaseAsset }) {
     <p>{distribution.formats[asset.format][language]}</p>
     <a className="site-button button-dark" href={asset.url}><ArrowDownToLine size={18} aria-hidden="true" />{fr ? 'Télécharger' : 'Download'} · {sizeLabel(asset.size, language)}</a>
     {asset.sha256 && <div className="checksum">
-      <span>SHA-256</span><code>{asset.sha256}</code>
+      <span><ShieldCheck size={17} aria-hidden="true" />SHA-256</span><code>{asset.sha256}</code>
       <button type="button" className="icon-control" aria-label={fr ? 'Copier l’empreinte SHA-256' : 'Copy SHA-256 checksum'} onClick={copy}><Clipboard size={18} aria-hidden="true" /></button>
       <p role="status">{feedback}</p>
     </div>}
@@ -56,12 +56,15 @@ export function ProductDownloadsPage({ productId }: { productId: ProductId }) {
   const title = fr ? 'Télécharger ' + product.name : 'Download ' + product.name;
   return (
     <>
-      <PageIntro label={fr ? 'DISTRIBUTION' : 'DISTRIBUTION'} title={title}
-        intro={fr ? 'Versions publiées, fichiers et instructions d’installation.' : 'Published releases, files and installation instructions.'} />
+      <PageIntro label="Distribution" title={title} icon="box-model-2"
+        intro={fr ? 'Retrouvez les fichiers publiés, leurs empreintes et les instructions d’installation.' : 'Find published files, checksums and installation instructions.'}
+        actions={<><a className="site-button button-cyan" href="#current-release"><ArrowDownToLine size={17} aria-hidden="true" />{fr ? 'Versions disponibles' : 'Available releases'}</a>
+          <a className="site-button button-ghost" href="#releases">{fr ? 'Historique des versions' : 'Release history'}<ArrowRight size={17} aria-hidden="true" /></a></>} />
       <div className="site-width interior-content">
         <div className="download-layout">
           <section className="surface-card download-primary" aria-labelledby="current-release">
-            <span className="workflow-icon"><Monitor size={24} aria-hidden="true" /></span>
+            <div className="release-card-top"><span className="workflow-icon"><Monitor size={24} aria-hidden="true" /></span>
+              {latest && <span className="release-badge">{fr ? 'Version stable' : 'Stable release'}</span>}</div>
             <h2 id="current-release">{latest ? product.name + ' ' + latest.version : (fr ? 'Version stable' : 'Stable release')}</h2>
             {latest ? <>
               <p>{fr ? 'Publication du ' : 'Released '}{releaseDate(latest.publishedAt, language)}</p>
@@ -83,7 +86,7 @@ export function ProductDownloadsPage({ productId }: { productId: ProductId }) {
           </aside>
         </div>
 
-        <section className="download-section detail-copy" aria-labelledby="installation-heading">
+        <section className="download-section surface-card install-card detail-copy" aria-labelledby="installation-heading">
           <h2 id="installation-heading">{fr ? 'Installation' : 'Installation'}</h2>
           <ol>
             <li>{fr ? 'Téléchargez un paquet compatible affiché dans le catalogue.' : 'Download a compatible package shown in the catalog.'}</li>

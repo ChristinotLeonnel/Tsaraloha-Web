@@ -8,7 +8,7 @@ export function AnalysisPage() {
   const fr = language === 'fr';
   return (
     <>
-      <PageIntro label={fr ? 'CALCUL STRUCTUREL' : 'STRUCTURAL COMPUTATION'} title={fr ? 'Analyse par éléments finis' : 'Finite element analysis'}
+      <PageIntro label={fr ? 'Calcul structurel' : 'Structural computation'} title={fr ? 'Analyse par éléments finis' : 'Finite element analysis'} icon="chart-dots-2"
         intro={fr ? 'Avec TSA, calculez la réponse statique linéaire du modèle analytique et inspectez les résultats au niveau des nœuds, barres et appuis.' : 'Use TSA to calculate the linear static response of the analytical model and inspect results at nodes, members and supports.'} />
       <div className="site-width interior-content detail-layout">
         <div className="detail-copy">
@@ -21,7 +21,7 @@ export function AnalysisPage() {
           <p><Link to="/docs/analysis/linear-static" className="text-link">{fr ? 'Guide de la statique linéaire' : 'Linear static analysis guide'}</Link></p>
           <p><Link to="/docs/analysis/engines" className="text-link">{fr ? 'Documentation des moteurs' : 'Engine documentation'}</Link></p>
         </div>
-        <ScreenshotFigure id="haubans-resultats" gallery={['haubans-resultats', 'haubans-effort-normal']} />
+        <ScreenshotFigure id="haubans-resultats" priority gallery={['haubans-resultats', 'haubans-effort-normal']} />
       </div>
     </>
   );

@@ -6,9 +6,9 @@ import {
   SCREENSHOT_WIDTH,
   screenshotById,
   screenshotSrc,
-  screenshotSrcSet,
   type Screenshot,
 } from '../config/screenshots';
+import { ScreenshotImage } from './ScreenshotImage';
 
 interface FigureProps {
   id: string;
@@ -30,31 +30,19 @@ export const ScreenshotFigure: React.FC<FigureProps> = ({ id, sizes = '(min-widt
   const list = gallery ?? [id];
 
   return (
-    <figure className={className}>
+    <figure className={`screenshot-figure ${className}`}>
       <button
         type="button"
         onClick={() => setOpen(id)}
-        className="group relative block w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tsa-blue-500"
+        className="screenshot-trigger"
         aria-label={language === 'fr' ? `Agrandir : ${shot.caption.fr}` : `Enlarge: ${shot.caption.en}`}
       >
-        <img
-          src={screenshotSrc(id)}
-          srcSet={screenshotSrcSet(id)}
-          sizes={sizes}
-          width={SCREENSHOT_WIDTH}
-          height={SCREENSHOT_HEIGHT}
-          alt={shot.alt[language]}
-          loading={priority ? 'eager' : 'lazy'}
-          decoding="async"
-          {...(priority ? { fetchPriority: 'high' as const } : {})}
-          className="block w-full h-auto transition-transform duration-300 group-hover:scale-[1.01]"
-        />
-        <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-md bg-slate-950/70 px-2 py-1 text-[11px] font-medium text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
-          <Maximize2 className="w-3.5 h-3.5" aria-hidden />
-          {language === 'fr' ? 'Agrandir' : 'Enlarge'}
+        <ScreenshotImage id={id} sizes={sizes} priority={priority} />
+        <span className="screenshot-expand" aria-hidden="true">
+          <Maximize2 size={15} />
         </span>
       </button>
-      <figcaption className={`mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 ${captionClassName}`}>{shot.caption[language]}</figcaption>
+      <figcaption className={captionClassName}>{shot.caption[language]}</figcaption>
       {open && <Lightbox ids={list} start={open} onClose={() => setOpen(null)} />}
     </figure>
   );
@@ -115,11 +103,12 @@ export const Lightbox: React.FC<LightboxProps> = ({ ids, start, onClose }) => {
         <X className="w-5 h-5" aria-hidden />
       </button>
       <img
+        key={shot.id}
         src={screenshotSrc(shot.id)}
         width={SCREENSHOT_WIDTH}
         height={SCREENSHOT_HEIGHT}
         alt={shot.alt[language]}
-        className="max-h-[82vh] w-auto max-w-full h-auto rounded-lg shadow-2xl"
+        className="max-h-[82vh] w-auto max-w-full h-auto rounded-lg shadow-2xl view-change"
       />
       <div className="mt-3 flex items-center gap-3 text-sm text-slate-200">
         {ids.length > 1 && (

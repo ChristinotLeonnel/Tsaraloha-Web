@@ -9,7 +9,7 @@ export function LicensingPage() {
   const fr = language === 'fr';
   return (
     <>
-      <PageIntro label={fr ? 'MENTIONS DU PROJET' : 'PROJECT NOTICES'} title={fr ? 'Licences' : 'Licensing'}
+      <PageIntro label={fr ? 'Mentions du projet' : 'Project notices'} title={fr ? 'Licences' : 'Licensing'} icon="box-model-2"
         intro={fr ? 'Retrouvez les sources des licences du projet TSA et les références des composants du site.' : 'Find the TSA project’s license sources and website component references.'} />
       <div className="site-width interior-content detail-layout">
         <section className="surface-card stack-card">
@@ -24,6 +24,7 @@ export function LicensingPage() {
           <dl>
             <div><dt>Inter, Outfit, JetBrains Mono</dt><dd>SIL Open Font License 1.1</dd></div>
             <div><dt>Lucide</dt><dd>ISC</dd></div>
+            <div><dt>Tabler Icons 3.56.0</dt><dd><a href={import.meta.env.BASE_URL + 'assets/icons/tabler/LICENSE.txt'} className="text-link">MIT</a></dd></div>
             <div><dt>React</dt><dd>MIT</dd></div>
           </dl>
           <Link to="https://lucide.dev/" className="text-link">{fr ? 'Icônes et crédits' : 'Icons and credits'} <ArrowUpRight size={16} aria-hidden="true" /></Link>

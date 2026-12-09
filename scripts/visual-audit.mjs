@@ -32,10 +32,13 @@ const SIZES = [
   { name: '390', width: 390, height: 844, mobile: true },
 ].filter(({ name }) => widths.includes(name));
 if (!SIZES.length) throw new Error('Aucune largeur reconnue.');
+const knownRoutes = new Set([...appRoutes(), '/docs', ...loadPages().filter((page) => page.valid).map((page) => page.path)]);
+const allRoutes = process.argv.includes('--all-routes');
 const DEFAULT_PAGES = ['/', '/features', '/analysis', '/bim', '/gallery', '/docs', '/docs/modeling/sections-materials',
   '/downloads', '/downloads/tsalab', '/licensing', '/about', '/support', '/page-inexistante',
-  '/fr/', '/fr/features', '/fr/gallery', '/fr/docs', '/fr/downloads', '/fr/about', '/fr/support'];
-const PAGES = (arg('--pages', '') || DEFAULT_PAGES.join(',')).split(',');
+  '/fr/', '/fr/features', '/fr/analysis', '/fr/bim', '/fr/gallery', '/fr/docs', '/fr/downloads', '/fr/about', '/fr/support', '/fr/licensing'];
+const PAGES = allRoutes ? [...knownRoutes].flatMap((path) => [path, path === '/' ? '/fr/' : '/fr' + path])
+  : (arg('--pages', '') || DEFAULT_PAGES.join(',')).split(',');
 const THEME = arg('--theme', ''); // light | dark : thème imposé (sinon celui par défaut du site)
 const axePath = arg('--axe', '');
 const axeScript = axePath ? readFileSync(axePath, 'utf8') : '';
@@ -49,7 +52,6 @@ if (!CHROME) {
   process.exit(2);
 }
 
-const knownRoutes = new Set([...appRoutes(), '/docs', ...loadPages().filter((p) => p.valid).map((p) => p.path)]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // --- Client DevTools minimal ---------------------------------------------------------------------------
@@ -129,7 +131,10 @@ const PAGE_PROBE = `(() => {
   const fonts = [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')))];
   const clipped = [...document.querySelectorAll('h1,h2,h3,button,a')].filter((el) => visible(el) &&
     el.scrollWidth > el.clientWidth + 2 && ['hidden', 'clip'].includes(getComputedStyle(el).overflowX)).map(describe).slice(0, 6);
+  const emptyIcons = [...document.querySelectorAll('svg:has(use)')].filter((icon) => visible(icon) && !icon.getBBox().width)
+    .map((icon) => icon.querySelector('use').getAttribute('href'));
   return { title: document.title, overflow, brokenImages, imageCount, noAlt, unnamed, links, fonts, clipped,
+           emptyIcons, headings: document.querySelectorAll('main h1').length,
            height: document.documentElement.scrollHeight };
 })()`;
 
@@ -155,9 +160,9 @@ async function openTarget(cdp) {
   return { s, sessionId, targetId };
 }
 
-async function navigate(s, url) {
+async function navigate(s, url, quick = false) {
   await s('Page.navigate', { url });
-  await sleep(420);
+  await sleep(quick ? 220 : 420);
   // Défilement jusqu'en bas : les images en chargement différé (loading="lazy") sont chargées puis contrôlées
   await s('Runtime.evaluate', { awaitPromise: true, expression: `(async () => {
     const step = Math.max(300, innerHeight * 0.8);
@@ -165,7 +170,7 @@ async function navigate(s, url) {
     await Promise.all([...document.images].map((i) => i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 1800); })));
     scrollTo({ top: 0, behavior: 'instant' });
   })()` });
-  await sleep(300);
+  await sleep(quick ? 60 : 300);
 }
 
 async function evaluate(s, expr) {
@@ -188,7 +193,7 @@ async function main() {
       await s('Emulation.setTouchEmulationEnabled', { enabled: size.mobile });
       for (const page of PAGES) {
         events.length = 0;
-        await navigate(s, BASE + page);
+        await navigate(s, BASE + page, allRoutes);
         const probe = await evaluate(s, PAGE_PROBE);
         const mine = events.filter((e) => e.sessionId === sessionId);
         const consoleErrors = mine.filter((e) => (e.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(e.params.type)))
@@ -217,6 +222,8 @@ async function main() {
         if (failed.length) issues.push(`réseau : ${failed.join(' | ')}`);
         if (probe.brokenImages.length) issues.push(`images cassées : ${probe.brokenImages.join(', ')}`);
         if (probe.noAlt.length) issues.push(`images sans alt : ${probe.noAlt.join(', ')}`);
+        if (probe.emptyIcons.length) issues.push(`icônes non rendues : ${probe.emptyIcons.join(', ')}`);
+        if (probe.headings !== 1) issues.push(`titres principaux : ${probe.headings}`);
         if (probe.overflow.length) issues.push(`débordement horizontal : ${probe.overflow.join(' ; ')}`);
         if (probe.unnamed.length) issues.push(`sans nom accessible : ${probe.unnamed.join(' ; ')}`);
         if (probe.clipped.length) issues.push(`texte coupé : ${probe.clipped.join(' ; ')}`);
@@ -224,10 +231,12 @@ async function main() {
         for (const violation of wcag) issues.push(`axe-core : ${violation.id} (${violation.nodes.join(' | ')})`);
         for (const i of issues) problems.push(`${page} @${size.name} — ${i}`);
         // Capture pleine page (hauteur bornée)
-        const h = Math.min(probe.height, 7000);
-        const shot = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true,
-          clip: { x: 0, y: 0, width: size.width, height: h, scale: 1 } });
-        writeFileSync(join(OUT, `${(page.replace(/\//g, '_') || '_').replace(/^_/, '') || 'home'}_${size.name}.png`), Buffer.from(shot.data, 'base64'));
+        if (!allRoutes) {
+          const h = Math.min(probe.height, 7000);
+          const shot = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true,
+            clip: { x: 0, y: 0, width: size.width, height: h, scale: 1 } });
+          writeFileSync(join(OUT, `${(page.replace(/\//g, '_') || '_').replace(/^_/, '') || 'home'}_${size.name}.png`), Buffer.from(shot.data, 'base64'));
+        }
       }
     }
 
@@ -267,6 +276,45 @@ async function main() {
       await sleep(120);
     };
     await navigate(s, BASE + '/');
+    await interaction('menu Produit', `(() => {
+      const summary = document.querySelector('.product-menu summary');
+      summary.focus();
+      summary.click();
+      return summary.parentElement.open && summary.parentElement.querySelectorAll('a[href]').length === 3;
+    })()`);
+    await escape();
+    await interaction('Échap ferme le menu Produit', 'document.activeElement === document.querySelector(".product-menu summary") && !document.querySelector(".product-menu").open');
+    await interaction('aperçu interactif de l’accueil', `(async () => {
+      const button = document.querySelectorAll('.preview-tabs button')[1];
+      button.click();
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      const image = document.querySelector('#hero-capture img');
+      if (!image.src.includes('hangar-perspective') || button.getAttribute('aria-pressed') !== 'true') return false;
+      const expand = document.querySelector('.preview-expand');
+      expand.focus();
+      expand.click();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return Boolean(document.querySelector('dialog[open] img')?.src.includes('hangar-perspective'));
+    })()`);
+    await escape();
+    await interaction('retour du focus après la visionneuse de l’accueil',
+      'document.querySelector("dialog[open]") === null && document.activeElement === document.querySelector(".preview-expand")');
+    await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await interaction('préférence de mouvement réduit', `(() => {
+      const nodes = ['.hero-copy', '.hero-preview', '.hero-metal', '.reveal-section'].map((selector) => document.querySelector(selector));
+      return matchMedia('(prefers-reduced-motion: reduce)').matches && nodes.every((node) => getComputedStyle(node).animationName === 'none');
+    })()`);
+    await s('Emulation.setEmulatedMedia', { features: [] });
+    const transitionMarker = await s('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('pagereveal', (event) => {
+      window.auditViewTransition = Boolean(event.viewTransition);
+    });` });
+    await navigate(s, BASE + '/');
+    await evaluate(s, 'document.querySelector(".hero-copy a[href$=\'/features/\']").click()');
+    await sleep(620);
+    await interaction('transition native vers les fonctionnalités', `location.pathname.endsWith('/features/') &&
+      (!('PageRevealEvent' in window) || window.auditViewTransition === true)`);
+    await s('Page.removeScriptToEvaluateOnNewDocument', { identifier: transitionMarker.identifier });
+    await navigate(s, BASE + '/');
     await interaction('recherche globale IFC', `(async () => {
       const b = document.querySelector('header [aria-keyshortcuts]');
       b.focus();
@@ -305,6 +353,13 @@ async function main() {
     })()`);
     await escape();
     await interaction('visionneuse fermée et focus restauré', 'document.querySelector("dialog[open]") === null && document.activeElement === document.querySelector("#haubans figure button")');
+    await interaction('filtre de la galerie par projet', `(async () => {
+      const select = document.querySelector('.gallery-project-filter select');
+      select.value = 'haubans';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return document.querySelectorAll('#gallery-results .gallery-project').length === 1 && Boolean(document.querySelector('#haubans'));
+    })()`);
     await navigate(s, BASE + '/support/');
     await interaction('validité et brouillon de support sans publication', `(async () => {
       const form = document.querySelector('form');
@@ -327,6 +382,13 @@ async function main() {
       history.querySelector('summary').click();
       return asset?.href.endsWith('TSA-0.1.0-windows-x64-setup.exe') && checksum?.textContent.length === 64 && history.open;
     })()`);
+    await cdp.send('Browser.grantPermissions', { origin: new URL(BASE).origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
+    await interaction('copie de l’empreinte SHA-256', `(async () => {
+      const checksum = document.querySelector('.checksum code').textContent;
+      document.querySelector('.checksum button').click();
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      return await navigator.clipboard.readText() === checksum;
+    })()`);
     await navigate(s, BASE + '/docs/modeling/sections-materials/?v=0.1.0');
     await evaluate(s, 'document.querySelector(".locale-control").click()');
     await sleep(480);
@@ -342,6 +404,18 @@ async function main() {
       return Boolean(document.querySelector('#docs-sidebar a[href*="/docs/loading/distributed-loads/"]') ||
         document.querySelector('#docs-sidebar [role="option"]')?.textContent.toLowerCase().includes('distributed'));
     })()`);
+    await s('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await navigate(s, BASE + '/docs/');
+    await interaction('recherche documentaire et chapitres sur mobile', `(async () => {
+      const input = document.querySelector('#docs-sidebar input');
+      const toggle = document.querySelector('.docs-menu-toggle');
+      const chapters = document.querySelector('#docs-chapters');
+      if (!input?.getClientRects().length || chapters.getClientRects().length) return false;
+      toggle.click();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return toggle.getAttribute('aria-expanded') === 'true' && Boolean(chapters.getClientRects().length);
+    })()`);
+    await s('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
 
     // Navigation au clavier : 14 tabulations depuis le haut de la page d'accueil
     await navigate(s, BASE + '/');

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { Link } from '../router/RouterContext';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -10,11 +10,13 @@ export function Footer() {
   const groups = [
     { heading: fr ? 'Logiciel' : 'Product', links: [
       [fr ? 'Fonctionnalités' : 'Features', '/features'],
+      [fr ? 'Analyse structurelle' : 'Structural analysis', '/analysis'],
+      [fr ? 'Échanges IFC et BIM' : 'IFC and BIM exchange', '/bim'],
       [fr ? 'Galerie' : 'Gallery', '/gallery'],
-      [fr ? 'Téléchargement' : 'Download', '/downloads'],
     ] },
     { heading: fr ? 'Ressources' : 'Resources', links: [
       ['Documentation', '/docs'],
+      [fr ? 'Prise en main' : 'Getting started', '/docs/getting-started'],
       ['Support', '/support'],
       [fr ? 'Historique des versions' : 'Release history', '/downloads#releases'],
     ] },
@@ -27,6 +29,10 @@ export function Footer() {
   return (
     <footer className="platform-footer">
       <div className="site-width">
+        <div className="footer-shortcuts">
+          <Link to="/docs/getting-started"><BookOpen size={20} aria-hidden="true" />{fr ? 'Prise en main de TSA' : 'Get started with TSA'}<ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link to="/downloads"><ArrowDownToLine size={20} aria-hidden="true" />{fr ? 'Télécharger TSA pour Windows' : 'Download TSA for Windows'}<ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
         <div className="footer-layout">
           <div>
             <Link to="/" className="platform-brand"><BrandLogo decorative surface="dark" /><span><strong>TSA</strong><small>Tsaraloha Structural Analysis</small></span></Link>

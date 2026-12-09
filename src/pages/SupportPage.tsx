@@ -43,7 +43,7 @@ export function SupportPage() {
 
   return (
     <>
-      <PageIntro label={fr ? 'AIDE ET CONTACT' : 'HELP AND CONTACT'} title={fr ? 'Support' : 'Support'}
+      <PageIntro label={fr ? 'Aide et contact' : 'Help and contact'} title="Support" icon="schema"
         intro={fr ? 'Trouvez un guide, signalez un problème ou proposez une amélioration à l’équipe TSA.' : 'Find a guide, report a problem or suggest an improvement to the TSA team.'} />
       <div className="site-width interior-content">
         <div className="support-links">{cards.map(({ icon: Icon, label, to }) => <Link key={to} to={to} className="surface-card support-link"><Icon size={21} aria-hidden="true" />{label}<ArrowRight size={17} aria-hidden="true" /></Link>)}</div>
